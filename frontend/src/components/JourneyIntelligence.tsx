@@ -8,6 +8,7 @@ import {
   Truck,
   ArrowRight,
   Zap,
+  Info,
 } from 'lucide-react';
 import { api } from '../api';
 
@@ -17,19 +18,60 @@ export default function JourneyIntelligence() {
   const [intel, setIntel] = useState<any>(null);
   const [simResult, setSimResult] = useState<any>(null);
   const [simLoading, setSimLoading] = useState(false);
+  const [reserveMsg, setReserveMsg] = useState<string | null>(null);
+  const [reserveErr, setReserveErr] = useState<string | null>(null);
+
+  const loadVehicles = async () => {
+    const list = await api.getVehicles();
+    setVehicles(list);
+    if (list.length > 0 && !list.some((v: any) => v.vehicle_id === selectedVehicleId)) {
+      setSelectedVehicleId(list[0].vehicle_id);
+    }
+  };
+
+  const loadIntel = async (vehId: number) => {
+    try {
+      const data = await api.getJourneyIntelligence(vehId);
+      setIntel(data);
+    } catch {
+      setIntel(null);
+    }
+  };
 
   useEffect(() => {
-    api.getVehicles().then((list) => {
-      setVehicles(list);
-      if (list.length > 0) setSelectedVehicleId(list[0].vehicle_id);
-    });
+    loadVehicles();
   }, []);
 
   useEffect(() => {
     if (!selectedVehicleId) return;
     setSimResult(null);
-    api.getJourneyIntelligence(selectedVehicleId).then(setIntel).catch(() => setIntel(null));
+    setReserveMsg(null);
+    setReserveErr(null);
+    loadIntel(selectedVehicleId);
   }, [selectedVehicleId]);
+
+  const handleReservePooled = async (s: any) => {
+    if (!intel) return;
+    setReserveMsg(null);
+    setReserveErr(null);
+    try {
+      const res = await api.createBooking({
+        shipmentId: s.shipmentId,
+        vehicleId: intel.vehicle.id,
+        routeId: intel.vehicle.id,
+        matchScore: 92,
+        agreedCostInr: s.revenueInr,
+        detourKm: s.detourKm,
+        savingsInr: Math.max(800, Math.round(s.revenueInr * 0.22)),
+        co2SavedKg: Math.round(intel.vehicle.distanceKm * 0.26 * 10) / 10,
+      });
+      setReserveMsg(`Reserved ${s.trackingCode} onto ${intel.vehicle.code}. ${res.message}`);
+      await loadIntel(selectedVehicleId);
+      await loadVehicles();
+    } catch (err: any) {
+      setReserveErr(err.message);
+    }
+  };
 
   const runSimulation = async (scenario: 'VEHICLE_BREAKDOWN' | 'HIGHWAY_CLOSURE') => {
     setSimLoading(true);
@@ -40,6 +82,9 @@ export default function JourneyIntelligence() {
       setSimLoading(false);
     }
   };
+
+  const baseUsedKg = intel ? intel.vehicle.maxWeightKg - intel.vehicle.availableWeightKg : 0;
+  const basePct = intel ? Math.round((baseUsedKg / intel.vehicle.maxWeightKg) * 100) : 0;
 
   return (
     <div className="space-y-6">
@@ -52,13 +97,14 @@ export default function JourneyIntelligence() {
           <h1 className="font-display text-2xl font-bold text-[#202622]">
             Journey Intelligence Engine
           </h1>
-          <p className="text-xs text-[#5A635D] mt-0.5">
-            Predicts return availability before delivery, pools multi-business cargo safely, evaluates stop profitability, and simulates disruptions.
+          <p className="text-xs text-[#5A635D] mt-0.5 flex items-center gap-1.5">
+            <Info className="w-3.5 h-3.5 text-[#173F35]" />
+            Transparent rule-based corridor, time-window, and profitability optimization on live SQLite data.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-[#5A635D]">Analyze Vehicle:</label>
+          <label className="text-xs font-medium text-[#5A635D]">Vehicle:</label>
           <select
             value={selectedVehicleId}
             onChange={(e) => setSelectedVehicleId(Number(e.target.value))}
@@ -73,61 +119,107 @@ export default function JourneyIntelligence() {
         </div>
       </div>
 
+      {reserveMsg && (
+        <div className="p-3.5 rounded-[8px] bg-[#EDF2E8] border border-[#B7C9A8] text-[#173F35] text-xs font-medium flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          {reserveMsg}
+        </div>
+      )}
+      {reserveErr && (
+        <div className="p-3.5 rounded-[8px] bg-[#FEF2F2] border border-red-200 text-[#B91C1C] text-xs font-medium flex items-center gap-2">
+          <XCircle className="w-4 h-4 shrink-0" />
+          {reserveErr}
+        </div>
+      )}
+
       {intel && (
         <>
-          {/* 1. Predictive Return-Load & Utilization Impact */}
-          <div className="grid md:grid-cols-4 gap-4">
-            <div className="cl-surface p-4">
-              <div className="text-xs text-[#5A635D]">Predicted Return Corridor</div>
-              <div className="font-mono text-sm font-semibold text-[#173F35] mt-1">
-                {intel.prediction.predictedReturnCorridor}
+          {/* Original vs. Optimized Journey Comparison */}
+          <div className="grid lg:grid-cols-2 gap-4">
+            <div className="cl-surface p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#5A635D] font-semibold">
+                  Original Journey (Reactive)
+                </span>
+                <span className="font-mono text-xs text-[#D77B55] font-semibold">
+                  {intel.pooling.currentUtilizationPct}% utilized
+                </span>
               </div>
-              <div className="text-[11px] text-[#5A635D] mt-0.5">
-                Available at {intel.prediction.predictedLocation}
+              <div className="font-display font-bold text-base text-[#202622]">
+                {intel.vehicle.originCity} → {intel.vehicle.destinationCity} ({intel.vehicle.distanceKm} km)
               </div>
+              <p className="text-xs text-[#5A635D]">
+                Returns empty or waits reactively after unloading at {intel.vehicle.destinationCity}.{' '}
+                <strong className="text-[#202622]">{intel.vehicle.availableWeightKg} kg</strong> spare capacity remains unused.
+              </p>
             </div>
 
-            <div className="cl-surface p-4">
-              <div className="text-xs text-[#5A635D]">Utilization Lift (Pooled)</div>
-              <div className="font-mono text-xl font-semibold text-[#202622] mt-1 flex items-center gap-1.5">
-                <span>{intel.pooling.currentUtilizationPct}%</span>
-                <ArrowRight className="w-4 h-4 text-[#173F35]" />
-                <span className="text-[#173F35]">{intel.pooling.projectedUtilizationPct}%</span>
+            <div className="cl-surface p-5 border-[#173F35] bg-[#EDF2E8]/40 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#173F35] font-semibold">
+                  Optimized Journey Plan (Predictive)
+                </span>
+                <span className="font-mono text-xs text-[#173F35] font-semibold">
+                  {intel.pooling.projectedUtilizationPct}% utilized (+{intel.pooling.pooledWeightAddedKg} kg)
+                </span>
               </div>
-              <div className="text-[11px] text-[#5A635D] mt-0.5">
-                +{intel.pooling.pooledWeightAddedKg} kg across {intel.pooling.pooledCount} pooled load(s)
+              <div className="font-display font-bold text-base text-[#202622]">
+                {intel.vehicle.originCity} → {intel.vehicle.destinationCity} → {intel.vehicle.originCity}
               </div>
-            </div>
-
-            <div className="cl-surface p-4">
-              <div className="text-xs text-[#5A635D]">Projected Net Profit</div>
-              <div className="font-mono text-xl font-semibold text-[#173F35] mt-1">
-                ₹{intel.pooling.totalNetProfitInr.toLocaleString()}
-              </div>
-              <div className="text-[11px] text-[#5A635D] mt-0.5">After detour diesel & handling</div>
-            </div>
-
-            <div className="cl-surface p-4">
-              <div className="text-xs text-[#5A635D]">Empty-km & Carbon Avoided</div>
-              <div className="font-mono text-xl font-semibold text-[#202622] mt-1">
-                {intel.pooling.emptyKmAvoided} km
-              </div>
-              <div className="text-[11px] text-[#173F35] font-mono mt-0.5">
-                {intel.pooling.co2SavedKg} kg CO₂ avoided
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-mono text-[#173F35]">
+                <span>Net Profit: +₹{intel.pooling.totalNetProfitInr.toLocaleString()}</span>
+                <span>Empty-km Avoided: {intel.pooling.emptyKmAvoided} km</span>
+                <span>CO₂ Saved: {intel.pooling.co2SavedKg} kg</span>
               </div>
             </div>
           </div>
 
-          {/* 2. Multi-Business Cargo Pooling & Compatibility */}
+          {/* Visual Multi-Business Cargo Allocation Breakdown */}
+          <div className="cl-surface p-5 space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-[#202622]">
+                Visual Multi-Business Capacity Allocation ({intel.vehicle.code} · {intel.vehicle.maxWeightKg} kg max)
+              </span>
+              <span className="font-mono text-[#5A635D]">
+                {intel.pooling.pooledCount} pooled business load(s)
+              </span>
+            </div>
+
+            <div className="w-full h-8 bg-[#F0EFE9] rounded-[6px] overflow-hidden flex border border-[#E3E1D8]">
+              {basePct > 0 && (
+                <div
+                  className="h-full bg-[#202622] text-white font-mono text-[10px] flex items-center justify-center truncate px-2"
+                  style={{ width: `${basePct}%` }}
+                  title={`Existing Base Load: ${baseUsedKg} kg`}
+                >
+                  Base ({baseUsedKg} kg)
+                </div>
+              )}
+              {intel.pooling.shipments.map((s: any, idx: number) => {
+                const pct = Math.max(8, Math.round((s.weightKg / intel.vehicle.maxWeightKg) * 100));
+                const bg = idx % 2 === 0 ? '#173F35' : '#D77B55';
+                return (
+                  <div
+                    key={s.shipmentId}
+                    className="h-full text-white font-mono text-[10px] flex items-center justify-center truncate px-2 border-l border-white/30"
+                    style={{ width: `${pct}%`, backgroundColor: bg }}
+                    title={`${s.trackingCode}: ${s.weightKg} kg`}
+                  >
+                    {s.trackingCode} ({s.weightKg} kg)
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Multi-Business Cargo Pooling & One-Click Reserve */}
           <div className="cl-surface overflow-hidden">
             <div className="px-5 py-3.5 border-b border-[#E3E1D8] bg-[#FAFAF7] flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#202622]">
                 <Layers className="w-4 h-4 text-[#173F35]" />
-                Multi-Business Cargo Pool & Compatibility Verification ({intel.pooling.pooledCount} compatible loads)
+                Predictive Return & Multi-Business Pool ({intel.pooling.pooledCount} recommended)
               </div>
-              <span className="font-mono text-[11px] text-[#173F35]">
-                SAFE CO-LOADING VERIFIED
-              </span>
+              <span className="font-mono text-[11px] text-[#173F35]">COMPATIBILITY VERIFIED</span>
             </div>
 
             {intel.pooling.shipments.length > 0 ? (
@@ -137,9 +229,10 @@ export default function JourneyIntelligence() {
                     <tr>
                       <th className="py-2.5 px-4 font-semibold">Shipment</th>
                       <th className="py-2.5 px-4 font-semibold">Business</th>
-                      <th className="py-2.5 px-4 font-semibold">Journey Leg</th>
+                      <th className="py-2.5 px-4 font-semibold">Leg</th>
                       <th className="py-2.5 px-4 font-semibold">Load & Type</th>
-                      <th className="py-2.5 px-4 font-semibold text-right">Net Profit</th>
+                      <th className="py-2.5 px-4 font-semibold">Net Profit</th>
+                      <th className="py-2.5 px-4 font-semibold text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E3E1D8]">
@@ -158,8 +251,16 @@ export default function JourneyIntelligence() {
                         <td className="py-3 px-4 font-mono text-[#202622]">
                           {s.weightKg} kg · {s.cargoType}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-semibold text-[#173F35]">
+                        <td className="py-3 px-4 font-mono font-semibold text-[#173F35]">
                           +₹{s.netProfitInr.toLocaleString()}
+                        </td>
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            onClick={() => handleReservePooled(s)}
+                            className="cl-btn-primary px-3 py-1.5 text-xs inline-flex items-center gap-1"
+                          >
+                            Reserve Load <ArrowRight className="w-3 h-3" />
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -173,20 +274,22 @@ export default function JourneyIntelligence() {
             )}
           </div>
 
-          {/* 3. Dynamic Multi-Stop Profitability Evaluator */}
+          {/* Dynamic Multi-Stop Profitability Audit */}
           <div className="cl-surface overflow-hidden">
             <div className="px-5 py-3.5 border-b border-[#E3E1D8] bg-[#FAFAF7] flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#202622]">
                 <Route className="w-4 h-4 text-[#173F35]" />
                 Multi-Stop Profitability & Compatibility Audit
               </div>
-              <span className="font-mono text-[11px] text-[#5A635D]">DIESEL ₹92/L · 4.2 KM/L</span>
+              <span className="font-mono text-[11px] text-[#5A635D]">
+                PROFIT = REVENUE − (DIESEL + HANDLING)
+              </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-[#E3E1D8] text-[#5A635D] bg-[#FAFAF7]">
                   <tr>
-                    <th className="py-2.5 px-4 font-semibold">Candidate Shipment</th>
+                    <th className="py-2.5 px-4 font-semibold">Candidate</th>
                     <th className="py-2.5 px-4 font-semibold">Detour</th>
                     <th className="py-2.5 px-4 font-semibold">Extra Fuel</th>
                     <th className="py-2.5 px-4 font-semibold">Revenue</th>
@@ -213,7 +316,7 @@ export default function JourneyIntelligence() {
                             <CheckCircle2 className="w-3 h-3" /> Pooled
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF0EB] text-[#D77B55] font-medium" title={row.decisionReason}>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FAF0EB] text-[#D77B55] font-medium">
                             <XCircle className="w-3 h-3" /> {row.decisionReason}
                           </span>
                         )}
@@ -225,7 +328,7 @@ export default function JourneyIntelligence() {
             </div>
           </div>
 
-          {/* 4. Logistics Digital Twin & Emergency Load Redistribution */}
+          {/* Logistics Digital Twin & Emergency Load Redistribution */}
           <div className="cl-surface p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E3E1D8] pb-4">
               <div>
@@ -236,7 +339,7 @@ export default function JourneyIntelligence() {
                   Disruption Simulation & Emergency Load Redistribution
                 </h2>
                 <p className="text-xs text-[#5A635D]">
-                  Simulate a truck breakdown or highway closure on {intel.vehicle.code} to evaluate backup fleet redistribution before it happens.
+                  Simulate a truck breakdown or highway closure on {intel.vehicle.code} to evaluate backup fleet redistribution.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
