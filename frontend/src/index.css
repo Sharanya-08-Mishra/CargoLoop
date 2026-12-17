@@ -200,3 +200,30 @@
 .cl-road-scroll {
   animation: roadDashScroll 0.35s linear infinite;
 }
+
+.cl-dark-grid {
+  background-color: #0d1412;
+  background-image:
+    linear-gradient(to right, rgba(183, 201, 168, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(183, 201, 168, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.cl-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 24s linear infinite;
+}
+
+.cl-marquee:hover {
+  animation-play-state: paused;
+}
