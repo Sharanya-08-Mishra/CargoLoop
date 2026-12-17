@@ -57,3 +57,33 @@
   border-color: #173f35;
   background-color: #f7f6f0;
 }
+
+.cargoloop-leaflet-canvas {
+  background: #f7f6f0 !important;
+}
+
+.cl-city-tooltip {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid #e3e1d8 !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  color: #202622 !important;
+  font-family: 'Inter', system-ui, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  padding: 1px 5px !important;
+}
+
+.cl-city-tooltip::before {
+  display: none !important;
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.cl-animated-route {
+  animation: dashFlow 1.4s linear infinite;
+}
