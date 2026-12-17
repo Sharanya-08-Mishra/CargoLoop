@@ -1,320 +1,331 @@
-import { useState } from 'react';
 import {
   ArrowRight,
-  PackageSearch,
+  ArrowUpRight,
+  Check,
+  ShieldAlert,
   QrCode,
-  ShieldCheck,
   Recycle,
-  Building2,
+  Search,
   Truck,
-  ShoppingBag,
+  Building2,
+  BarChart3,
 } from 'lucide-react';
 import BrandMark from './BrandMark';
+import CraneContainerHero from './CraneContainerHero';
 
 interface LandingPageProps {
-  onEnterApp: (role: 'customer' | 'company' | 'transporter' | 'admin' | 'business', initialTab?: string) => void;
+  onEnterApp: (role: 'business' | 'transporter' | 'admin', initialTab?: string) => void;
 }
 
-const STORY_STAGES = [
-  {
-    step: 1,
-    title: 'Original delivery completed',
-    caption: 'TRK-102 finishes unloading in Bengaluru — normally it drives 570 km back empty.',
-    boxes: [{ label: 'Base', color: '#202622', w: 16 }],
-  },
-  {
-    step: 2,
-    title: 'Return cargo discovered',
-    caption: 'CargoLoop predicts availability early and finds Hyderabad-bound shipments.',
-    boxes: [
-      { label: 'Base', color: '#202622', w: 16 },
-      { label: 'Matched', color: '#B7C9A8', w: 20 },
-    ],
-  },
-  {
-    step: 3,
-    title: 'Multiple companies share space',
-    caption: 'Two businesses pool compatible cargo safely inside the same truck bay.',
-    boxes: [
-      { label: 'Base', color: '#202622', w: 16 },
-      { label: 'Company A', color: '#173F35', w: 28 },
-      { label: 'Company B', color: '#D77B55', w: 24 },
-    ],
-  },
-  {
-    step: 4,
-    title: 'Reverse logistics collected',
-    caption: 'Reusable crates and returns fill the remaining space along the return route.',
-    boxes: [
-      { label: 'Base', color: '#202622', w: 16 },
-      { label: 'Company A', color: '#173F35', w: 28 },
-      { label: 'Company B', color: '#D77B55', w: 24 },
-      { label: 'Reverse', color: '#7D9B76', w: 18 },
-    ],
-  },
-  {
-    step: 5,
-    title: 'Every package QR-verified',
-    caption: 'Each individual package is scanned at loading — wrong-truck loads are blocked.',
-    boxes: [
-      { label: 'Base ✓', color: '#202622', w: 16 },
-      { label: 'Co. A ✓', color: '#173F35', w: 28 },
-      { label: 'Co. B ✓', color: '#D77B55', w: 24 },
-      { label: 'Rev ✓', color: '#7D9B76', w: 18 },
-    ],
-    qrVerified: true,
-  },
-  {
-    step: 6,
-    title: 'Productive return completed',
-    caption: '86% utilized · Zero wasted miles · Zero lost cargo.',
-    boxes: [
-      { label: 'Base ✓', color: '#202622', w: 16 },
-      { label: 'Co. A ✓', color: '#173F35', w: 28 },
-      { label: 'Co. B ✓', color: '#D77B55', w: 24 },
-      { label: 'Rev ✓', color: '#7D9B76', w: 18 },
-    ],
-    qrVerified: true,
-  },
-];
-
 export default function LandingPage({ onEnterApp }: LandingPageProps) {
-  const [stageIdx, setStageIdx] = useState(2);
-  const stage = STORY_STAGES[stageIdx];
-
   return (
     <div className="min-h-screen bg-[#F7F6F0] text-[#202622]">
-      {/* Minimal Header */}
+      {/* Navigation */}
       <header className="sticky top-0 z-30 bg-[#F7F6F0]/95 backdrop-blur border-b border-[#E3E1D8]">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <BrandMark />
+
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#5A635D]">
+            <a href="#empty-miles" className="hover:text-[#173F35] transition">The Problem</a>
+            <a href="#matching" className="hover:text-[#173F35] transition">Matching</a>
+            <a href="#security" className="hover:text-[#173F35] transition">Package Security</a>
+            <a href="#reverse-recovery" className="hover:text-[#173F35] transition">Reverse & Recovery</a>
+          </nav>
+
           <div className="flex items-center gap-3">
             <button
-              onClick={() => onEnterApp('customer')}
-              className="hidden sm:inline-flex text-xs font-semibold text-[#5A635D] hover:text-[#173F35] px-3 py-2 transition"
+              onClick={() => onEnterApp('transporter')}
+              className="hidden sm:inline-flex text-sm font-medium text-[#202622] hover:text-[#173F35] px-3 py-2 transition"
             >
-              Track Package
+              Transporter Login
             </button>
             <button
-              onClick={() => onEnterApp('company')}
-              className="cl-btn-primary px-4 py-2 text-xs inline-flex items-center gap-1.5"
+              onClick={() => onEnterApp('business')}
+              className="cl-btn-primary px-4 py-2 text-sm inline-flex items-center gap-1.5"
             >
-              Explore CargoLoop <ArrowRight className="w-3.5 h-3.5" />
+              Open Dashboard <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Immersive Visual Hero */}
-      <section className="max-w-7xl mx-auto px-6 pt-14 pb-16">
-        <div className="max-w-3xl mx-auto text-center space-y-5">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#173F35]">
-            No wasted miles. No lost cargo.
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold text-[#202622] leading-[1.06]">
-            Every Truck Has Another Journey.
-          </h1>
-          <p className="text-base sm:text-lg text-[#5A635D] max-w-xl mx-auto">
-            Turning empty return journeys into opportunities while keeping every package secure.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button
-              onClick={() => onEnterApp('company')}
-              className="cl-btn-primary px-6 py-3 text-sm inline-flex items-center gap-2"
-            >
-              Explore CargoLoop <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => onEnterApp('customer')}
-              className="cl-btn-secondary px-6 py-3 text-sm inline-flex items-center gap-2"
-            >
-              <PackageSearch className="w-4 h-4 text-[#173F35]" /> Track My Package
-            </button>
+      {/* Editorial Split-Screen Hero */}
+      <section className="max-w-7xl mx-auto px-6 pt-14 pb-20 lg:pt-20 lg:pb-24">
+        <div className="grid lg:grid-cols-12 gap-12 items-center">
+          {/* Left Editorial Column */}
+          <div className="lg:col-span-6 space-y-6">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#173F35]">
+              SMARTER LOGISTICS. SAFER CARGO.
+            </p>
+
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold text-[#202622] leading-[1.06]">
+              Every mile matters.
+              <br />
+              Every package counts.
+            </h1>
+
+            <p className="text-base sm:text-lg text-[#5A635D] leading-relaxed max-w-xl">
+              CargoLoop connects unused vehicle capacity with businesses that need transportation,
+              while keeping every individual package traceable from pickup to delivery.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                onClick={() => onEnterApp('business')}
+                className="cl-btn-primary px-6 py-3 text-sm inline-flex items-center gap-2"
+              >
+                Find a vehicle <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => onEnterApp('admin', 'analytics')}
+                className="cl-btn-secondary px-6 py-3 text-sm inline-flex items-center gap-2"
+              >
+                Explore platform <ArrowUpRight className="w-4 h-4 text-[#5A635D]" />
+              </button>
+            </div>
+
+            <div className="pt-4 border-t border-[#E3E1D8] flex flex-wrap gap-x-8 gap-y-2 text-xs text-[#5A635D]">
+              <span className="font-mono">NO WASTED MILES.</span>
+              <span className="font-mono">NO LOST CARGO.</span>
+              <span className="font-mono text-[#173F35]">CORRIDORS: BLR · HYD · MAA · PNQ · BOM</span>
+            </div>
           </div>
-        </div>
 
-        {/* Large Custom Animated Logistics Scene */}
-        <div className="mt-12 bg-white border border-[#E3E1D8] rounded-[14px] p-6 sm:p-8 overflow-hidden">
-          <svg
-            viewBox="0 0 920 260"
-            className="w-full h-auto"
-            role="img"
-            aria-label="Animated logistics network showing CargoLoop trucks connecting warehouses with pooled packages"
-          >
-            {/* Soft clouds */}
-            <g fill="#F0EFE9">
-              <rect x="140" y="24" width="68" height="16" rx="8" />
-              <rect x="520" y="18" width="84" height="18" rx="9" />
-              <rect x="740" y="34" width="56" height="14" rx="7" />
-            </g>
-
-            {/* Distant minimal hills */}
-            <path d="M0 198 Q180 148 360 198 T720 198 T920 185 V260 H0 Z" fill="#EDF2E8" />
-
-            {/* Left Warehouse (Bengaluru Hub) */}
-            <g transform="translate(44, 118)">
-              <rect x="0" y="18" width="118" height="64" rx="4" fill="#FFFFFF" stroke="#173F35" strokeWidth="2.2" />
-              <polygon points="-6,20 59,-8 124,20" fill="#173F35" />
-              <rect x="16" y="42" width="32" height="40" rx="2" fill="#F7F6F0" stroke="#B7C9A8" strokeWidth="1.5" />
-              <rect x="64" y="42" width="38" height="40" rx="2" fill="#EDF2E8" stroke="#173F35" strokeWidth="1.5" />
-              {/* Waiting colour-coded packages */}
-              <rect x="70" y="64" width="12" height="14" rx="2" fill="#D77B55" />
-              <rect x="85" y="60" width="12" height="18" rx="2" fill="#173F35" />
-              <text x="59" y="102" textAnchor="middle" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="#202622" fontWeight="600">
-                BENGALURU HUB
-              </text>
-            </g>
-
-            {/* Right Distribution Centre (Hyderabad Hub) */}
-            <g transform="translate(756, 118)">
-              <rect x="0" y="18" width="118" height="64" rx="4" fill="#FFFFFF" stroke="#173F35" strokeWidth="2.2" />
-              <polygon points="-6,20 59,-8 124,20" fill="#D77B55" />
-              <rect x="18" y="42" width="36" height="40" rx="2" fill="#FAF0EB" stroke="#D77B55" strokeWidth="1.5" />
-              <rect x="66" y="42" width="34" height="40" rx="2" fill="#EDF2E8" stroke="#173F35" strokeWidth="1.5" />
-              <text x="59" y="102" textAnchor="middle" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="#202622" fontWeight="600">
-                HYDERABAD HUB
-              </text>
-            </g>
-
-            {/* Animated Highway Route */}
-            <line x1="168" y1="196" x2="750" y2="196" stroke="#D5D2C7" strokeWidth="8" strokeLinecap="round" />
-            <line
-              x1="168"
-              y1="196"
-              x2="750"
-              y2="196"
-              stroke="#173F35"
-              strokeWidth="2.5"
-              strokeDasharray="10 10"
-              className="cl-animated-route"
-            />
-
-            {/* Illustrated Moving CargoLoop Truck (Centre) */}
-            <g transform="translate(345, 108)" className="cl-truck-body-bounce">
-              <rect x="0" y="8" width="150" height="64" rx="5" fill="#FFFFFF" stroke="#173F35" strokeWidth="2.4" />
-              {/* Colour-coded pooled cargo inside */}
-              <rect x="8" y="20" width="36" height="44" rx="3" fill="#202622" />
-              <rect x="48" y="20" width="44" height="44" rx="3" fill="#173F35" />
-              <rect x="96" y="20" width="46" height="44" rx="3" fill="#D77B55" />
-              <text x="26" y="46" textAnchor="middle" fontSize="9" fill="#FFFFFF" fontFamily="IBM Plex Mono, monospace">A</text>
-              <text x="70" y="46" textAnchor="middle" fontSize="9" fill="#FFFFFF" fontFamily="IBM Plex Mono, monospace">B</text>
-              <text x="119" y="46" textAnchor="middle" fontSize="9" fill="#FFFFFF" fontFamily="IBM Plex Mono, monospace">REV</text>
-              {/* Forest Green Cab */}
-              <path d="M154 22 H190 C198 22 204 28 208 38 L215 54 V72 H154 Z" fill="#173F35" />
-              <path d="M172 28 H189 C194 28 197 32 200 38 L204 48 H172 Z" fill="#EDF2E8" />
-              {/* Wheels */}
-              <circle cx="36" cy="78" r="11" fill="#202622" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="122" cy="78" r="11" fill="#202622" stroke="#FFFFFF" strokeWidth="2" />
-              <circle cx="186" cy="78" r="11" fill="#202622" stroke="#FFFFFF" strokeWidth="2" />
-            </g>
-          </svg>
+          {/* Right Crane-Drop Shipping Container Hero Animation */}
+          <div className="lg:col-span-6">
+            <CraneContainerHero />
+          </div>
         </div>
       </section>
 
-      {/* Signature Interactive Storytelling: One Truck. Endless Possibilities. */}
-      <section className="bg-white border-y border-[#E3E1D8] py-16">
-        <div className="max-w-5xl mx-auto px-6 space-y-8">
-          <div className="text-center space-y-2">
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#173F35]">
-              INTERACTIVE JOURNEY
+      {/* Section 1: The Empty-Mile Problem */}
+      <section id="empty-miles" className="bg-white border-y border-[#E3E1D8] py-16">
+        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#D77B55]">
+              01 / THE PROBLEM
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#202622]">
-              One Truck. Endless Possibilities.
+            <h2 className="font-display text-3xl font-bold text-[#202622] leading-tight mt-2">
+              Empty return miles. Unverified packages.
             </h2>
           </div>
-
-          {/* 6 Stage Selector Pills */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-            {STORY_STAGES.map((st, idx) => (
-              <button
-                key={st.step}
-                onClick={() => setStageIdx(idx)}
-                className={`p-3 rounded-[8px] border text-left transition ${
-                  stageIdx === idx
-                    ? 'bg-[#173F35] text-white border-[#173F35]'
-                    : 'bg-[#F7F6F0] text-[#5A635D] border-[#E3E1D8] hover:border-[#173F35]'
-                }`}
-              >
-                <div className="font-mono text-[10px] opacity-75">0{st.step}</div>
-                <div className="text-xs font-semibold mt-0.5 leading-snug">{st.title}</div>
-              </button>
-            ))}
-          </div>
-
-          {/* Interactive Cutaway Truck Container Visual */}
-          <div className="bg-[#F7F6F0] border border-[#E3E1D8] rounded-[12px] p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="font-display font-bold text-lg text-[#202622]">{stage.title}</div>
-              {stage.qrVerified && (
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#173F35] bg-[#EDF2E8] px-3 py-1 rounded-[6px] border border-[#B7C9A8]">
-                  <ShieldCheck className="w-4 h-4" /> QR Custody Verified
-                </span>
-              )}
+          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
+            <div className="border-l-2 border-[#D77B55] pl-4 space-y-1">
+              <div className="font-display font-bold text-[#202622]">Unused Capacity</div>
+              <p className="text-sm text-[#5A635D]">
+                Trucks return empty while nearby shipments wait for dedicated fleets.
+              </p>
             </div>
-
-            {/* Cutaway Truck Silhouette */}
-            <div className="flex items-end gap-2 max-w-2xl mx-auto pt-2">
-              {/* Cargo Container */}
-              <div className="flex-1 h-28 bg-white border-2 border-[#173F35] rounded-[8px] p-2 flex items-stretch gap-1.5 overflow-hidden">
-                {stage.boxes.map((b, i) => (
-                  <div
-                    key={i}
-                    className="rounded-[5px] text-white font-mono text-[11px] font-semibold flex items-center justify-center transition-all duration-500"
-                    style={{ width: `${b.w}%`, backgroundColor: b.color }}
-                  >
-                    {b.label}
-                  </div>
-                ))}
-              </div>
-              {/* Truck Cab */}
-              <div className="w-20 h-20 bg-[#173F35] rounded-tr-[14px] rounded-br-[6px] rounded-tl-[4px] p-2 flex flex-col justify-between shrink-0">
-                <div className="w-full h-8 bg-[#EDF2E8] rounded-tr-[8px] rounded-[2px]" />
-                <div className="w-3 h-2 bg-[#D77B55] rounded-[1px] self-end" />
-              </div>
+            <div className="border-l-2 border-[#173F35] pl-4 space-y-1">
+              <div className="font-display font-bold text-[#202622]">Package Blind Spots</div>
+              <p className="text-sm text-[#5A635D]">
+                Truck-level GPS misses wrong-vehicle loading and hub handoff losses.
+              </p>
             </div>
-
-            <p className="text-sm text-[#5A635D] text-center">{stage.caption}</p>
           </div>
         </div>
       </section>
 
-      {/* Clean Visual Role Entry Footer */}
-      <footer className="bg-[#173F35] text-[#F7F6F0]">
-        <div className="max-w-7xl mx-auto px-6 py-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <BrandMark dark />
-            <p className="text-sm text-[#B7C9A8]">Choose a workspace to explore CargoLoop live.</p>
+      {/* Section 2: Smart Capacity Matching */}
+      <section id="matching" className="max-w-7xl mx-auto px-6 py-16">
+        <div className="grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5 space-y-4">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#173F35]">
+              02 / SMART MATCHING
+            </p>
+            <h2 className="font-display text-3xl font-bold text-[#202622] leading-tight">
+              Hard constraints first. Weighted ranking second.
+            </h2>
+            <ul className="space-y-2 text-sm text-[#202622] pt-1">
+              {[
+                'Overbooking prevented on every booking',
+                '18% backhaul discount on return corridors',
+                'Live weight and volume updates in SQLite',
+              ].map((line) => (
+                <li key={line} className="flex items-center gap-2.5">
+                  <Check className="w-4 h-4 text-[#173F35] shrink-0" />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+            <button
+              onClick={() => onEnterApp('business')}
+              className="cl-btn-secondary px-4 py-2 text-xs inline-flex items-center gap-1.5"
+            >
+              Try Smart Matching <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
+
+          <div className="lg:col-span-7 bg-white border border-[#E3E1D8] rounded-[10px] overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#E3E1D8] bg-[#FAFAF7] flex items-center justify-between text-xs">
+              <span className="font-mono font-medium text-[#202622]">MATCH PREVIEW · BLR → HYD (1,850 KG)</span>
+              <span className="text-[#5A635D]">Live Engine Output</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[#E3E1D8] text-[#5A635D] bg-[#FAFAF7]">
+                  <tr>
+                    <th className="py-3 px-4 font-semibold">Vehicle</th>
+                    <th className="py-3 px-4 font-semibold">Corridor</th>
+                    <th className="py-3 px-4 font-semibold">Available</th>
+                    <th className="py-3 px-4 font-semibold">Score</th>
+                    <th className="py-3 px-4 font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E3E1D8]">
+                  <tr>
+                    <td className="py-3.5 px-4 font-mono font-semibold text-[#202622]">TRK-102</td>
+                    <td className="py-3.5 px-4 text-[#5A635D]">Bengaluru → Hyderabad</td>
+                    <td className="py-3.5 px-4 font-mono">4,200 kg</td>
+                    <td className="py-3.5 px-4 font-mono font-semibold text-[#173F35]">81.3%</td>
+                    <td className="py-3.5 px-4">
+                      <span className="px-2 py-0.5 rounded bg-[#EDF2E8] text-[#173F35] font-medium">
+                        Recommended
+                      </span>
+                    </td>
+                  </tr>
+                  <tr className="bg-[#FAFAF7]/60 text-[#5A635D]">
+                    <td className="py-3.5 px-4 font-mono">TRK-108</td>
+                    <td className="py-3.5 px-4">Bengaluru → Chennai</td>
+                    <td className="py-3.5 px-4 font-mono">6,500 kg</td>
+                    <td className="py-3.5 px-4 font-mono">—</td>
+                    <td className="py-3.5 px-4">Filtered (Route mismatch)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: Individual Package Security & Wrong-Vehicle Prevention */}
+      <section id="security" className="bg-white border-y border-[#E3E1D8] py-20">
+        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-6 order-2 lg:order-1">
+            <div className="border border-[#E3E1D8] rounded-[10px] p-6 bg-[#F7F6F0] space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-[#B91C1C] font-semibold text-xs font-mono">
+                  <ShieldAlert className="w-4 h-4" />
+                  WRONG VEHICLE DETECTED · LOADING BLOCKED
+                </div>
+                <span className="font-mono text-[11px] text-[#5A635D]">EM-PKG-0042</span>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3 text-xs">
+                <div className="bg-white border border-[#E3E1D8] rounded-[8px] p-3.5">
+                  <div className="text-[#5A635D]">Assigned Vehicle</div>
+                  <div className="font-mono font-semibold text-[#173F35] text-sm mt-0.5">TRK-102</div>
+                  <div className="text-[#5A635D]">Bengaluru → Hyderabad</div>
+                </div>
+                <div className="bg-[#FEF2F2] border border-red-200 rounded-[8px] p-3.5">
+                  <div className="text-[#B91C1C]">Scanned at Bay</div>
+                  <div className="font-mono font-semibold text-[#B91C1C] text-sm mt-0.5">TRK-108</div>
+                  <div className="text-red-800/80">Bengaluru → Chennai</div>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#5A635D] leading-relaxed">
+                Loading confirmation is automatically rejected, a security incident is logged, and
+                the operator is directed to move <span className="font-mono text-[#202622]">EM-PKG-0042</span> to{' '}
+                <span className="font-mono text-[#173F35]">TRK-102</span> before re-scanning.
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 order-1 lg:order-2 space-y-4">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#173F35]">
+              03 / PACKAGE SECURITY
+            </p>
+            <h2 className="font-display text-3xl font-bold text-[#202622] leading-tight">
+              Every package carries its own QR identity.
+            </h2>
+            <p className="text-sm text-[#5A635D]">
+              Verified at pickup, loading, checkpoints, and OTP delivery. Privacy-safe QR codes encode only the package ID.
+            </p>
+            <button
+              onClick={() => onEnterApp('admin', 'security')}
+              className="cl-btn-primary px-5 py-2.5 text-xs inline-flex items-center gap-2"
+            >
+              <QrCode className="w-4 h-4" />
+              Test Wrong-Vehicle Detection
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 4: Reverse Logistics & Cargo Recovery */}
+      <section id="reverse-recovery" className="max-w-7xl mx-auto px-6 py-20">
+        <div className="grid md:grid-cols-2 gap-8">
+          <div className="bg-white border border-[#E3E1D8] rounded-[10px] p-8 space-y-4">
+            <div className="w-9 h-9 rounded-[8px] bg-[#EDF2E8] text-[#173F35] flex items-center justify-center">
+              <Recycle className="w-4 h-4" />
+            </div>
+            <h3 className="font-display text-xl font-bold text-[#202622]">Reverse Logistics</h3>
+            <p className="text-sm text-[#5A635D] leading-relaxed">
+              Route product returns, reusable HDPE crates, empty containers, and recyclable
+              corrugated materials onto compatible returning trucks—eliminating dedicated return
+              journeys.
+            </p>
+            <button
+              onClick={() => onEnterApp('business', 'reverse')}
+              className="text-xs font-semibold text-[#173F35] hover:underline inline-flex items-center gap-1"
+            >
+              Open Reverse Logistics <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="bg-white border border-[#E3E1D8] rounded-[10px] p-8 space-y-4">
+            <div className="w-9 h-9 rounded-[8px] bg-[#FAF0EB] text-[#D77B55] flex items-center justify-center">
+              <Search className="w-4 h-4" />
+            </div>
+            <h3 className="font-display text-xl font-bold text-[#202622]">Cargo Recovery Centre</h3>
+            <p className="text-sm text-[#5A635D] leading-relaxed">
+              Investigate missed checkpoints, view the last verified handler and hub, match
+              unidentified packages using transparent metadata scoring, and dispatch a compatible
+              recovery vehicle.
+            </p>
+            <button
+              onClick={() => onEnterApp('admin', 'recovery')}
+              className="text-xs font-semibold text-[#173F35] hover:underline inline-flex items-center gap-1"
+            >
+              Open Recovery Workspace <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Forest Green Footer CTA Band */}
+      <footer className="bg-[#173F35] text-[#F7F6F0]">
+        <div className="max-w-7xl mx-auto px-6 py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="space-y-2 max-w-xl">
+            <BrandMark dark />
+            <h2 className="font-display text-2xl sm:text-3xl font-bold pt-2">
+              Explore CargoLoop across all three operational roles.
+            </h2>
+            <p className="text-sm text-[#B7C9A8]">
+              Switch instantaneously between Business, Transporter, and Administrator workspaces
+              using live SQLite data across Indian logistics corridors.
+            </p>
+          </div>
+
           <div className="flex flex-wrap gap-3">
             <button
-              onClick={() => onEnterApp('customer')}
+              onClick={() => onEnterApp('business')}
               className="px-4 py-2.5 rounded-[8px] bg-[#F7F6F0] text-[#173F35] font-semibold text-xs hover:bg-white transition inline-flex items-center gap-1.5"
             >
-              <ShoppingBag className="w-4 h-4" /> Customer
-            </button>
-            <button
-              onClick={() => onEnterApp('company')}
-              className="px-4 py-2.5 rounded-[8px] bg-[#23584B] text-[#F7F6F0] font-semibold text-xs border border-[#B7C9A8]/30 hover:bg-[#102E27] transition inline-flex items-center gap-1.5"
-            >
-              <Building2 className="w-4 h-4" /> Company
+              <Building2 className="w-4 h-4" /> Business / Shipper
             </button>
             <button
               onClick={() => onEnterApp('transporter')}
-              className="px-4 py-2.5 rounded-[8px] bg-[#D77B55] text-white font-semibold text-xs hover:opacity-90 transition inline-flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-[8px] bg-[#23584B] text-[#F7F6F0] font-semibold text-xs border border-[#B7C9A8]/30 hover:bg-[#102E27] transition inline-flex items-center gap-1.5"
             >
               <Truck className="w-4 h-4" /> Transporter
             </button>
             <button
-              onClick={() => onEnterApp('transporter', 'security')}
-              className="px-4 py-2.5 rounded-[8px] bg-transparent text-[#F7F6F0] font-semibold text-xs border border-[#B7C9A8]/40 hover:bg-[#23584B] transition inline-flex items-center gap-1.5"
+              onClick={() => onEnterApp('admin', 'analytics')}
+              className="px-4 py-2.5 rounded-[8px] bg-[#D77B55] text-white font-semibold text-xs hover:opacity-90 transition inline-flex items-center gap-1.5"
             >
-              <QrCode className="w-4 h-4" /> QR Demo
-            </button>
-            <button
-              onClick={() => onEnterApp('company', 'reverse')}
-              className="px-4 py-2.5 rounded-[8px] bg-transparent text-[#F7F6F0] font-semibold text-xs border border-[#B7C9A8]/40 hover:bg-[#23584B] transition inline-flex items-center gap-1.5"
-            >
-              <Recycle className="w-4 h-4" /> Reverse
+              <BarChart3 className="w-4 h-4" /> Admin Control Tower
             </button>
           </div>
         </div>

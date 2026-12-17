@@ -175,54 +175,62 @@ export default function TransporterDashboard({
         </div>
       )}
 
-      {/* Visual Illustrated Truck Capacity Cards */}
-      <div className="grid md:grid-cols-2 gap-4">
-        {vehicles.map((v) => {
-          const usedPct = Math.round(((v.max_weight_kg - v.available_weight_kg) / v.max_weight_kg) * 100);
-          return (
-            <div key={v.vehicle_id} className="cl-surface p-5 space-y-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-sm text-[#202622]">{v.code}</span>
-                    {v.is_return_journey === 1 && (
-                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-[#EDF2E8] text-[#173F35]">
-                        RETURN
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-xs font-medium text-[#202622] mt-0.5">
-                    {v.origin_city} → {v.destination_city}
-                  </div>
-                </div>
-                <span className="font-mono text-xs font-semibold text-[#173F35]">
-                  {usedPct}% full
-                </span>
-              </div>
-
-              {/* Illustrated Side-View Truck Container */}
-              <div className="flex items-end gap-1.5">
-                <div className="flex-1 h-16 bg-[#F7F6F0] border-2 border-[#173F35] rounded-[6px] p-1 flex items-stretch overflow-hidden">
-                  <div
-                    className="bg-[#173F35] rounded-[3px] transition-all duration-500 flex items-center justify-center font-mono text-[10px] text-white"
-                    style={{ width: `${Math.max(8, usedPct)}%` }}
-                  >
-                    {usedPct >= 25 ? `${v.max_weight_kg - v.available_weight_kg} kg` : ''}
-                  </div>
-                </div>
-                <div className="w-11 h-12 bg-[#173F35] rounded-tr-[8px] rounded-br-[4px] p-1.5 flex flex-col justify-between shrink-0">
-                  <div className="w-full h-4 bg-[#EDF2E8] rounded-tr-[4px]" />
-                  <div className="w-2 h-1.5 bg-[#D77B55] self-end rounded-[1px]" />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between text-[11px] text-[#5A635D] font-mono pt-1 border-t border-[#E3E1D8]">
-                <span>{v.available_weight_kg} kg spare</span>
-                <span>{v.driver_name} · {v.reliability_score}%</span>
-              </div>
-            </div>
-          );
-        })}
+      {/* Fleet Capacity Table */}
+      <div className="cl-surface overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#E3E1D8] bg-[#FAFAF7] flex items-center justify-between text-xs">
+          <span className="font-semibold text-[#202622]">Registered Fleet ({vehicles.length} vehicles)</span>
+          <span className="font-mono text-[#5A635D]">LIVE SQLITE CAPACITY</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-[#E3E1D8] text-[#5A635D] bg-[#FAFAF7]">
+              <tr>
+                <th className="py-3 px-4 font-semibold">Vehicle</th>
+                <th className="py-3 px-4 font-semibold">Planned Corridor</th>
+                <th className="py-3 px-4 font-semibold">Driver</th>
+                <th className="py-3 px-4 font-semibold w-56">Cargo Utilization</th>
+                <th className="py-3 px-4 font-semibold">Reliability</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E3E1D8]">
+              {vehicles.map((v) => {
+                const usedPct = Math.round(((v.max_weight_kg - v.available_weight_kg) / v.max_weight_kg) * 100);
+                return (
+                  <tr key={v.vehicle_id} className="hover:bg-[#FAFAF7]">
+                    <td className="py-3.5 px-4">
+                      <div className="font-mono font-semibold text-[#202622]">{v.code}</div>
+                      <div className="font-mono text-[11px] text-[#5A635D]">{v.plate_number}</div>
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="text-[#202622] font-medium">
+                        {v.origin_city} → {v.destination_city}
+                      </div>
+                      <div className="text-[11px] text-[#5A635D]">
+                        {v.distance_km} km {v.is_return_journey === 1 && '· Return Trip'}
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 text-[#202622]">{v.driver_name}</td>
+                    <td className="py-3.5 px-4">
+                      <div className="flex justify-between font-mono text-[11px] mb-1">
+                        <span className="text-[#202622] font-medium">{usedPct}% used</span>
+                        <span className="text-[#5A635D]">{v.available_weight_kg} kg free</span>
+                      </div>
+                      <div className="w-full h-2 bg-[#F0EFE9] rounded-[3px] overflow-hidden">
+                        <div
+                          className="h-full bg-[#173F35] rounded-[3px] transition-all"
+                          style={{ width: `${Math.min(100, Math.max(4, usedPct))}%` }}
+                        />
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-[#173F35] font-semibold">
+                      {v.reliability_score}%
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
