@@ -19,6 +19,7 @@ import {
 import BrandMark from './components/BrandMark';
 import LandingPage from './components/LandingPage';
 import CustomerDashboard from './components/CustomerDashboard';
+import CustomerTrackingMap from './components/CustomerTrackingMap';
 import ShipperDashboard from './components/ShipperDashboard';
 import TransporterDashboard from './components/TransporterDashboard';
 import PackageSecurityHub from './components/PackageSecurityHub';
@@ -52,7 +53,7 @@ const ROLE_NAV: Record<Role, { title: string; items: { id: string; label: string
       title: 'My Deliveries',
       items: [
         { id: 'customer', label: 'My Orders & Tracking', icon: ShoppingBag },
-        { id: 'map', label: 'Live Tracking Map', icon: Map },
+        { id: 'customer-map', label: 'Live Tracking Map', icon: Map },
       ],
     },
   ],
@@ -338,8 +339,15 @@ export default function App() {
           {activeTab === 'customer' && (
             <CustomerDashboard
               initialPackageCode={initialPkgCode}
+              onTrackOnMap={(code) => {
+                setInitialPkgCode(code);
+                setActiveTab('customer-map');
+              }}
               onRefreshAll={() => setRefreshKey((k) => k + 1)}
             />
+          )}
+          {activeTab === 'customer-map' && (
+            <CustomerTrackingMap initialPackageCode={initialPkgCode} />
           )}
           {activeTab === 'company' && (
             <ShipperDashboard onRefreshAll={() => setRefreshKey((k) => k + 1)} />
