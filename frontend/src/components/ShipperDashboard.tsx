@@ -374,25 +374,25 @@ export default function ShipperDashboard({ onRefreshAll }: { onRefreshAll?: () =
         </div>
       )}
 
-      {/* Shipments Data Table */}
-      <div className="cl-surface overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#E3E1D8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Visual Shipment Cards Board */}
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-xs">
             <Search className="w-3.5 h-3.5 text-[#5A635D] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search ID, title, or city..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-[6px] border border-[#E3E1D8] bg-[#F7F6F0] focus:bg-white focus:outline-none focus:border-[#173F35]"
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-[8px] border border-[#E3E1D8] bg-white focus:outline-none focus:border-[#173F35]"
             />
           </div>
-          <div className="inline-flex rounded-[6px] bg-[#F7F6F0] p-0.5 border border-[#E3E1D8] text-xs">
+          <div className="inline-flex rounded-[8px] bg-white p-0.5 border border-[#E3E1D8] text-xs self-start">
             {(['all', 'pending', 'booked'] as const).map((f) => (
               <button
                 key={f}
                 onClick={() => setStatusFilter(f)}
-                className={`px-2.5 py-1 rounded-[4px] font-medium capitalize transition ${
-                  statusFilter === f ? 'bg-white text-[#202622] shadow-sm' : 'text-[#5A635D]'
+                className={`px-3 py-1.5 rounded-[6px] font-medium capitalize transition ${
+                  statusFilter === f ? 'bg-[#173F35] text-white' : 'text-[#5A635D] hover:text-[#202622]'
                 }`}
               >
                 {f}
@@ -401,61 +401,75 @@ export default function ShipperDashboard({ onRefreshAll }: { onRefreshAll?: () =
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#FAFAF7] border-b border-[#E3E1D8] text-[#5A635D]">
-              <tr>
-                <th className="py-3 px-4 font-semibold">Tracking ID</th>
-                <th className="py-3 px-4 font-semibold">Shipment</th>
-                <th className="py-3 px-4 font-semibold">Corridor</th>
-                <th className="py-3 px-4 font-semibold">Load</th>
-                <th className="py-3 px-4 font-semibold">Status</th>
-                <th className="py-3 px-4 font-semibold text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E3E1D8]">
-              {filtered.map((s) => (
-                <tr key={s.id} className="hover:bg-[#FAFAF7]">
-                  <td className="py-3.5 px-4 font-mono font-medium text-[#202622]">{s.tracking_code}</td>
-                  <td className="py-3.5 px-4">
-                    <div className="font-medium text-[#202622]">{s.title}</div>
-                    {s.is_reverse_logistics === 1 && (
-                      <span className="font-mono text-[10px] text-[#173F35]">REVERSE LOGISTICS</span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 text-[#5A635D]">
-                    {s.pickup_city} → {s.destination_city}
-                  </td>
-                  <td className="py-3.5 px-4 font-mono text-[#202622]">
-                    {s.total_weight_kg} kg · {s.total_volume_m3} m³
-                  </td>
-                  <td className="py-3.5 px-4">
-                    {s.status === 'pending' ? (
-                      <span className="px-2 py-0.5 rounded bg-[#FAF0EB] text-[#D77B55] font-medium">
-                        Pending Match
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded bg-[#EDF2E8] text-[#173F35] font-mono font-medium">
-                        {s.vehicle_code || s.status}
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 text-right">
-                    {s.status === 'pending' ? (
-                      <button
-                        onClick={() => handleFindMatches(s)}
-                        className="cl-btn-primary px-3 py-1.5 text-xs"
-                      >
-                        Find Vehicle
-                      </button>
-                    ) : (
-                      <span className="text-[#5A635D] font-mono">Assigned</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="grid md:grid-cols-2 gap-4">
+          {filtered.map((s) => (
+            <div
+              key={s.id}
+              className="cl-surface p-5 flex flex-col justify-between gap-4 hover:border-[#173F35]/50 transition"
+            >
+              {/* Top Row: ID + Status */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-mono text-xs font-semibold text-[#5A635D] whitespace-nowrap">
+                    {s.tracking_code}
+                  </span>
+                  {s.is_reverse_logistics === 1 && (
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-[#EDF2E8] text-[#173F35] whitespace-nowrap">
+                      REVERSE
+                    </span>
+                  )}
+                </div>
+                {s.status === 'pending' ? (
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FAF0EB] text-[#D77B55] whitespace-nowrap">
+                    Pending Match
+                  </span>
+                ) : (
+                  <span className="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EDF2E8] text-[#173F35] whitespace-nowrap">
+                    {s.vehicle_code || s.status}
+                  </span>
+                )}
+              </div>
+
+              {/* Shipment Title */}
+              <div className="font-display font-bold text-base text-[#202622] leading-snug">
+                {s.title}
+              </div>
+
+              {/* Visual Corridor Route Bar */}
+              <div className="flex items-center gap-3 py-2.5 px-3.5 rounded-[8px] bg-[#F7F6F0] border border-[#E3E1D8]">
+                <span className="text-xs font-semibold text-[#202622] whitespace-nowrap">
+                  {s.pickup_city}
+                </span>
+                <div className="flex-1 flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-[#173F35] shrink-0" />
+                  <span className="flex-1 border-t-2 border-dashed border-[#B7C9A8]" />
+                  <span className="w-2 h-2 rounded-full bg-[#D77B55] shrink-0" />
+                </div>
+                <span className="text-xs font-semibold text-[#202622] whitespace-nowrap">
+                  {s.destination_city}
+                </span>
+              </div>
+
+              {/* Footer: Load Specs + Primary Action */}
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <div className="font-mono text-xs text-[#5A635D] whitespace-nowrap">
+                  <strong className="text-[#202622]">{s.total_weight_kg} kg</strong> · {s.total_volume_m3} m³
+                </div>
+                {s.status === 'pending' ? (
+                  <button
+                    onClick={() => handleFindMatches(s)}
+                    className="cl-btn-primary px-4 py-2 text-xs inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    Find Vehicle <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <span className="font-mono text-xs text-[#173F35] font-medium whitespace-nowrap">
+                    Assigned ✓
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
