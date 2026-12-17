@@ -6,76 +6,43 @@ Built for **WOXHACK 2026** by **Team Techx** — **PS_ID: 3.1** (*Unused Transpo
 
 ---
 
-## 1. Overview & Architecture
+## 1. Key Features
 
-CargoLoop is a full-stack logistics optimization and individual package security platform:
+### Three Synchronized Role-Specific Dashboards (`Customer | Company | Transporter`)
+- **Customer Dashboard**: My Orders, individual package tracking IDs, assigned vehicle, 7-stage delivery progress, custody history, live animated India tracking map, missing/damaged reporting, and 6-digit **OTP delivery verification**.
+- **Company Dashboard**: Register products/shipments with photos, **Smart Cargo Matching Engine**, multi-business cargo pooling, **Reverse Logistics Marketplace** (7 categories with hazardous-material guardrails), QR identity generation, and cost/CO₂ savings.
+- **Transporter Dashboard**: Fleet & capacity management, **Journey Intelligence Engine**, **Logistics Digital Twin Simulation Lab** (5 isolated disruption scenarios), QR scanner & loading gate with **wrong-vehicle misrouting prevention**, **Cargo Recovery Centre**, and **Corridor Map**.
+- **Internal Admin Control Tower**: Protected internal `Ops` view with live sustainability analytics, corridor utilization charts, and security incident management.
 
-- **Frontend (`frontend/`)**: React 18, TypeScript, Vite, Tailwind CSS, Lucide Icons, Leaflet + OpenStreetMap (interactive logistics map with clearly labelled simulated GPS), Recharts (analytics), `qrcode.react` (privacy-safe QR generation), and `html5-qrcode` (camera QR scanning + manual fallback).
-- **Backend (`backend/`)**: Node.js (v24) + Express REST API with built-in `node:sqlite` (`DatabaseSync`) persisting to `backend/data/cargoloop.db` and `multer` for package/delivery photo uploads.
-- **Database Schema (12 tables)**: `users`, `businesses`, `transporters`, `vehicles`, `vehicle_routes`, `shipments`, `packages`, `bookings`, `tracking_events`, `security_incidents`, `recovery_cases`, `delivery_verifications`.
-
----
-
-## 2. Algorithms Used
-
-### Smart Cargo Matching Engine (`backend/src/matching.js`)
-1. **Hard Constraints** (rejects incompatible vehicles with explicit reasons):
-   - Available weight >= shipment weight
-   - Available volume >= shipment volume
-   - Cargo type compatibility
-   - Corridor detour <= 250 km (Haversine distance)
-   - Route arrival <= shipment deadline
-2. **Weighted Scoring (0–100)**:
-   - Route & Detour Fit (**35%**)
-   - Capacity Utilization Optimization (**25%**)
-   - Cost Efficiency vs. Standalone Freight (**20%**)
-   - Empty Return Journey / Reverse Logistics Synergy (**10%**)
-   - Transporter Reliability Score (**10%**)
-3. **Overbooking Prevention**: Booking atomically checks remaining capacity and deducts weight & volume from the vehicle.
-
-### Wrong-Vehicle & Misrouting Detection (`backend/src/index.js`)
-- On every `loaded` QR scan, CargoLoop compares the scanned vehicle against `packages.assigned_vehicle_id`.
-- On mismatch, the API returns HTTP `409 Conflict`, rejects loading confirmation, logs a `WRONG_VEHICLE_LOAD` security incident, and returns the expected vehicle, scanned vehicle, intended destination, and recommended corrective action.
-
-### Sustainability Calculations (`GET /api/overview`)
-- Dynamically computed from live SQLite records:
-  - CO₂ avoided: `0.26 kg/km` consolidated (1.15× multiplier for empty return journeys)
-  - Diesel fuel saved: `CO₂ saved ÷ 2.68 kg/L`
+### Differentiating Intelligence & Security
+- **Journey Intelligence Engine**: Rule-based predictive return-load forecasting, multi-business cargo pooling, visual capacity allocation bar, advanced cargo compatibility checks (refrigeration, fragile/stackability, food/chemical separation, hazardous restrictions), and dynamic multi-stop profitability (`Profit = Revenue − (Diesel + Handling)`).
+- **Logistics Digital Twin & Emergency Load Redistribution**: Isolated simulation of vehicle breakdown, highway closure, shipment cancellation, surge demand, and delayed pickup, plus QR-verified emergency package transfer preserving full custody history.
+- **Individual Package QR Security & Wrong-Vehicle Detection**: Privacy-safe QR codes (ID only), camera + manual scanner, and instant HTTP `409` loading rejection when a package is scanned onto the wrong truck (e.g., `EM-PKG-0042` assigned to `TRK-102` blocked from `TRK-108`).
+- **Authentic GeoJSON Animated India Map**: Locally stored Survey of India–aligned `india-states.geojson` rendered via Leaflet with 11 real lat/lng hubs, NH-44/NH-48/NH-65/Expressway highway geometry, rotated miniature SVG delivery trucks, National/Journey views, and 10-beat presentation controls (clearly labelled simulated GPS).
+- **CargoPilot (Gemini AI Assistant)**: Powered by `@google/genai` (`gemini-2.5-flash`) via `POST /api/chat`, grounded strictly in live role-scoped SQLite data and CargoLoop algorithms.
 
 ---
 
-## 3. Running Locally in VS Code
+## 2. Running Locally in VS Code
 
 1. Open `C:\Users\tosha\OneDrive\Documents\Hackathon\CargoLoop` in VS Code.
 2. Install dependencies:
    ```bash
    npm run install:all
    ```
-3. Start the Backend API (Terminal 1):
+3. *(Optional, for live Gemini AI in CargoPilot)* Copy `backend/.env.example` to `backend/.env` and add your key:
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key
+   GEMINI_MODEL=gemini-2.5-flash
+   PORT=4000
+   ```
+4. Start the Backend API (Terminal 1):
    ```bash
    npm run dev:backend
    ```
-   *(Runs on `http://localhost:4000` and automatically seeds Indian logistics corridors: Bengaluru, Hyderabad, Chennai, Pune, Mumbai.)*
-4. Start the Frontend App (Terminal 2):
+   Runs at `http://localhost:4000` with SQLite persistence at `backend/data/cargoloop.db`.
+5. Start the Frontend App (Terminal 2):
    ```bash
    npm run dev:frontend
    ```
-   *(Runs on `http://localhost:5173` and proxies `/api` to `http://localhost:4000`.)*
-
----
-
-## 4. Demo Accounts (Built-in Role Switcher)
-
-Use the top-right **Role Switcher** to switch instantly without login friction:
-- **Shipper**: Ananya Rao (`Deccan Electronics Pvt Ltd`)
-- **Transporter**: Vikram Reddy (`SouthCorridor Freight`)
-- **Admin**: Meera Deshmukh (`CargoLoop Operations`)
-
----
-
-## 5. Two-Minute Hackathon Demo Script
-
-1. **Landing Page (20s)**: Show the animated empty-truck optimization card (`TRK-102` filling from 18% → 89%) and click **Enter as Business / Shipper**.
-2. **Smart Matching & Capacity Update (30s)**: Click **Smart Match** on `CL-SHP-2026-002` (Bengaluru → Hyderabad). Show the match score, cost/CO₂ savings, rejected vehicles, and click **Book Space** to update truck capacity live.
-3. **Wrong-Truck Misrouting Prevention (35s)**: Open **Package QR & Security** → click **Simulate Wrong-Truck Load (`EM-PKG-0042` → `TRK-108`)**. Show the red **CRITICAL SECURITY ALERT** rejecting the load, then click **Correct & Re-Scan onto `TRK-102`** to verify loading.
-4. **Cargo Recovery, Map & Analytics (35s)**: Open **Cargo Recovery** to show `EM-PKG-0091` and run the **Unidentified Package Matcher**; glance at **Reverse Logistics**, **Interactive Map** (simulated GPS), and **Analytics & Impact** showing live SQLite-computed KPIs.
+   Runs at `http://localhost:5173`.
