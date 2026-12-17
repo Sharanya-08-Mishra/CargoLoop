@@ -28,6 +28,7 @@ import LogisticsMap from './components/LogisticsMap';
 import AnalyticsDashboard from './components/AnalyticsDashboard';
 import JourneyIntelligence from './components/JourneyIntelligence';
 import CargoPilotWidget from './components/CargoPilotWidget';
+import TruckPageTransition from './components/TruckPageTransition';
 import { api, setApiRole } from './api';
 
 type Role = 'customer' | 'company' | 'transporter' | 'admin';
@@ -99,6 +100,7 @@ const ROLE_NAV: Record<Role, { title: string; items: { id: string; label: string
 
 export default function App() {
   const [view, setView] = useState<'landing' | 'app'>('landing');
+  const [transitioning, setTransitioning] = useState(false);
   const [role, setRole] = useState<Role>('company');
   const [activeTab, setActiveTab] = useState<string>('company');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -113,24 +115,40 @@ export default function App() {
 
   const handleEnterApp = (selectedRole: 'business' | 'transporter' | 'admin' | Role, initialTab?: string) => {
     const mapped: Role = selectedRole === 'business' ? 'company' : selectedRole;
-    setRole(mapped);
-    setApiRole(mapped);
-    if (initialTab) {
-      setActiveTab(initialTab);
-    } else if (mapped === 'customer') {
-      setActiveTab('customer');
-    } else if (mapped === 'company') {
-      setActiveTab('company');
-    } else if (mapped === 'transporter') {
-      setActiveTab('journey');
+    const applyTarget = () => {
+      setRole(mapped);
+      setApiRole(mapped);
+      if (initialTab) {
+        setActiveTab(initialTab);
+      } else if (mapped === 'customer') {
+        setActiveTab('customer');
+      } else if (mapped === 'company') {
+        setActiveTab('company');
+      } else if (mapped === 'transporter') {
+        setActiveTab('journey');
+      } else {
+        setActiveTab('analytics');
+      }
+      setView('app');
+    };
+
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (view === 'landing' && !reducedMotion) {
+      setTransitioning(true);
+      setTimeout(applyTarget, 480);
+      setTimeout(() => setTransitioning(false), 1080);
     } else {
-      setActiveTab('analytics');
+      applyTarget();
     }
-    setView('app');
   };
 
   if (view === 'landing') {
-    return <LandingPage onEnterApp={handleEnterApp} />;
+    return (
+      <>
+        <LandingPage onEnterApp={handleEnterApp} />
+        <TruckPageTransition visible={transitioning} />
+      </>
+    );
   }
 
   const navGroups = ROLE_NAV[role];
@@ -338,6 +356,7 @@ export default function App() {
         </main>
       </div>
       <CargoPilotWidget role={role} />
+      <TruckPageTransition visible={transitioning} />
     </div>
   );
 }
