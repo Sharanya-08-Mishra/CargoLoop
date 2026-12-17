@@ -111,39 +111,69 @@ function getLiveCargoLoopContext(userMessage = '') {
   };
 }
 
-export async function askCargoPilot({ message, role = 'business', history = [] }) {
+export async function askCargoPilot({ message, role = 'company', history = [] }) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
-  const context = getLiveCargoLoopContext(message);
+  const fullContext = getLiveCargoLoopContext(message);
+
+  // Enforce role-specific data access on the backend
+  const normalizedRole = ['customer', 'company', 'transporter', 'admin'].includes(role)
+    ? role
+    : 'company';
+
+  const scopedContext =
+    normalizedRole === 'customer'
+      ? {
+          packages: fullContext.packages.map((p) => ({
+            package_code: p.package_code,
+            product_name: p.product_name,
+            destination_city: p.destination_city,
+            status: p.status,
+            last_verified_location: p.last_verified_location,
+            assigned_vehicle_code: p.assigned_vehicle_code,
+            is_missing: p.is_missing,
+          })),
+          recoveryCases: fullContext.recoveryCases,
+        }
+      : normalizedRole === 'company'
+      ? {
+          shipments: fullContext.shipments,
+          vehicles: fullContext.vehicles,
+          packages: fullContext.packages,
+          sustainability: fullContext.sustainability,
+        }
+      : fullContext;
 
   if (!apiKey) {
     return {
       configured: false,
       model,
       reply:
-        'CargoPilot is connected to your live CargoLoop database, but `GEMINI_API_KEY` is not set yet.\n\n' +
+        `CargoPilot (${normalizedRole} mode) is connected to your live CargoLoop database, but \`GEMINI_API_KEY\` is not set yet.\n\n` +
         'To activate Gemini AI:\n' +
         '1. Create `backend/.env` (copy from `backend/.env.example`).\n' +
         '2. Add `GEMINI_API_KEY=your_key_here` and `GEMINI_MODEL=gemini-2.5-flash`.\n' +
         '3. Restart the backend server.\n\n' +
-        `Live DB Snapshot: ${context.vehicles.length} vehicles, ${context.shipments.length} shipments, ` +
-        `${context.packages.length} tracked packages, ${context.sustainability.estimatedCo2SavedKg} kg CO₂ avoided.`,
+        (normalizedRole === 'customer'
+          ? `Your tracked packages: ${scopedContext.packages.length} active orders.`
+          : `Live DB Snapshot: ${fullContext.vehicles.length} vehicles, ${fullContext.shipments.length} shipments, ${fullContext.sustainability.estimatedCo2SavedKg} kg CO₂ avoided.`),
     };
   }
 
   const ai = new GoogleGenAI({ apiKey });
 
   const systemInstruction = `You are CargoPilot, the intelligent logistics companion for CargoLoop (Team Techx, WOXHACK 2026, PS_ID 3.1).
-Current user role: ${role}.
+Current user role: ${normalizedRole}.
 
 STRICT RULES:
-1. Answer ONLY using the live CargoLoop SQLite database snapshot provided below.
-2. NEVER invent vehicle IDs, shipment codes, package locations, prices, or statuses. If requested data is not in the snapshot, state clearly that it is unavailable.
-3. Never expose sensitive receiver phone numbers or OTP codes.
-4. Keep answers concise, structured with bullet points, and directly actionable (include vehicle codes like TRK-102, package IDs like EM-PKG-0042, ₹ costs, kg capacities, and CO₂ estimates from the data).
+1. Answer ONLY using the role-scoped CargoLoop database snapshot provided below.
+2. NEVER invent vehicle IDs, shipment codes, package locations, prices, or statuses.
+3. For customer role: focus strictly on order tracking, delivery updates, and missing-package assistance. Never discuss internal fleet profitability or other companies' data.
+4. For company role: focus on shipment management, vehicle recommendations, cargo pooling, reverse logistics, and cost savings.
+5. For transporter role: focus on return-load predictions, route optimization, cargo compatibility, QR verification, and emergency recovery.
 
-LIVE CARGOLOOP DATABASE SNAPSHOT:
-${JSON.stringify(context)}`;
+ROLE-SCOPED DATABASE SNAPSHOT:
+${JSON.stringify(scopedContext)}`;
 
   const contents = [
     ...history.slice(-6).map((h) => ({

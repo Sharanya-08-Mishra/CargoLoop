@@ -13,9 +13,12 @@ import {
   X,
   ChevronRight,
   Route,
+  ShoppingBag,
+  Lock,
 } from 'lucide-react';
 import BrandMark from './components/BrandMark';
 import LandingPage from './components/LandingPage';
+import CustomerDashboard from './components/CustomerDashboard';
 import ShipperDashboard from './components/ShipperDashboard';
 import TransporterDashboard from './components/TransporterDashboard';
 import PackageSecurityHub from './components/PackageSecurityHub';
@@ -27,44 +30,77 @@ import JourneyIntelligence from './components/JourneyIntelligence';
 import CargoPilotWidget from './components/CargoPilotWidget';
 import { api } from './api';
 
-type Role = 'business' | 'transporter' | 'admin';
+type Role = 'customer' | 'company' | 'transporter' | 'admin';
+
+const PRIMARY_ROLES: ('customer' | 'company' | 'transporter')[] = [
+  'customer',
+  'company',
+  'transporter',
+];
 
 const ROLE_META: Record<Role, { label: string; user: string; org: string }> = {
-  business: { label: 'Shipper', user: 'Ananya Rao', org: 'Deccan Electronics' },
+  customer: { label: 'Customer', user: 'Arjun Mehta', org: 'Recipient Portal' },
+  company: { label: 'Company', user: 'Ananya Rao', org: 'Deccan Electronics Pvt Ltd' },
   transporter: { label: 'Transporter', user: 'Vikram Reddy', org: 'SouthCorridor Freight' },
-  admin: { label: 'Admin', user: 'Meera Deshmukh', org: 'CargoLoop Control' },
+  admin: { label: 'Admin', user: 'Meera Deshmukh', org: 'CargoLoop Control Tower' },
 };
 
-const NAV_GROUPS = [
-  {
-    title: 'Operations',
-    items: [
-      { id: 'journey', label: 'Journey Intelligence', icon: Route },
-      { id: 'shipper', label: 'Shipments & Matching', icon: Package },
-      { id: 'transporter', label: 'Fleet & Capacity', icon: Truck },
-      { id: 'reverse', label: 'Reverse Logistics', icon: Recycle },
-    ],
-  },
-  {
-    title: 'Security & Custody',
-    items: [
-      { id: 'security', label: 'Package QR & Security', icon: QrCode },
-      { id: 'recovery', label: 'Cargo Recovery', icon: ShieldAlert },
-    ],
-  },
-  {
-    title: 'Visibility',
-    items: [
-      { id: 'map', label: 'Corridor Map', icon: Map },
-      { id: 'analytics', label: 'Analytics & Impact', icon: BarChart3 },
-    ],
-  },
-];
+const ROLE_NAV: Record<Role, { title: string; items: { id: string; label: string; icon: any }[] }[]> = {
+  customer: [
+    {
+      title: 'My Deliveries',
+      items: [
+        { id: 'customer', label: 'My Orders & Tracking', icon: ShoppingBag },
+        { id: 'map', label: 'Live Tracking Map', icon: Map },
+      ],
+    },
+  ],
+  company: [
+    {
+      title: 'Company Operations',
+      items: [
+        { id: 'company', label: 'Products & Shipments', icon: Package },
+        { id: 'reverse', label: 'Reverse Logistics', icon: Recycle },
+        { id: 'security', label: 'Package QR & Security', icon: QrCode },
+        { id: 'analytics', label: 'Savings & Impact', icon: BarChart3 },
+      ],
+    },
+  ],
+  transporter: [
+    {
+      title: 'Journey & Fleet',
+      items: [
+        { id: 'journey', label: 'Journey Intelligence', icon: Route },
+        { id: 'transporter', label: 'Fleet & Capacity', icon: Truck },
+        { id: 'map', label: 'Corridor Map', icon: Map },
+      ],
+    },
+    {
+      title: 'Security & Recovery',
+      items: [
+        { id: 'security', label: 'QR Scanner & Loading', icon: QrCode },
+        { id: 'recovery', label: 'Cargo Recovery', icon: ShieldAlert },
+      ],
+    },
+  ],
+  admin: [
+    {
+      title: 'Control Tower',
+      items: [
+        { id: 'analytics', label: 'Analytics & Incidents', icon: BarChart3 },
+        { id: 'journey', label: 'Journey Intelligence', icon: Route },
+        { id: 'security', label: 'Package Security Hub', icon: QrCode },
+        { id: 'recovery', label: 'Cargo Recovery', icon: ShieldAlert },
+        { id: 'map', label: 'Corridor Map', icon: Map },
+      ],
+    },
+  ],
+};
 
 export default function App() {
   const [view, setView] = useState<'landing' | 'app'>('landing');
-  const [role, setRole] = useState<Role>('business');
-  const [activeTab, setActiveTab] = useState<string>('shipper');
+  const [role, setRole] = useState<Role>('company');
+  const [activeTab, setActiveTab] = useState<string>('company');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [openIncidents, setOpenIncidents] = useState(0);
@@ -75,14 +111,17 @@ export default function App() {
       .catch(() => {});
   }, [refreshKey, view]);
 
-  const handleEnterApp = (selectedRole: Role, initialTab?: string) => {
-    setRole(selectedRole);
+  const handleEnterApp = (selectedRole: 'business' | 'transporter' | 'admin' | Role, initialTab?: string) => {
+    const mapped: Role = selectedRole === 'business' ? 'company' : selectedRole;
+    setRole(mapped);
     if (initialTab) {
       setActiveTab(initialTab);
-    } else if (selectedRole === 'business') {
-      setActiveTab('shipper');
-    } else if (selectedRole === 'transporter') {
-      setActiveTab('transporter');
+    } else if (mapped === 'customer') {
+      setActiveTab('customer');
+    } else if (mapped === 'company') {
+      setActiveTab('company');
+    } else if (mapped === 'transporter') {
+      setActiveTab('journey');
     } else {
       setActiveTab('analytics');
     }
@@ -93,7 +132,8 @@ export default function App() {
     return <LandingPage onEnterApp={handleEnterApp} />;
   }
 
-  const allItems = NAV_GROUPS.flatMap((g) => g.items);
+  const navGroups = ROLE_NAV[role];
+  const allItems = navGroups.flatMap((g) => g.items);
   const activeItem = allItems.find((i) => i.id === activeTab) || allItems[0];
 
   return (
@@ -107,7 +147,7 @@ export default function App() {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-          {NAV_GROUPS.map((group) => (
+          {navGroups.map((group) => (
             <div key={group.title}>
               <div className="px-2.5 mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5A635D]">
                 {group.title}
@@ -147,17 +187,26 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-[#E3E1D8] space-y-3 bg-[#FAFAF7]">
+        <div className="p-4 border-t border-[#E3E1D8] space-y-2.5 bg-[#FAFAF7]">
           <div className="text-xs">
             <div className="font-semibold text-[#202622]">{ROLE_META[role].user}</div>
             <div className="text-[11px] text-[#5A635D]">{ROLE_META[role].org}</div>
           </div>
-          <button
-            onClick={() => setView('landing')}
-            className="w-full py-1.5 px-2.5 rounded-[6px] border border-[#E3E1D8] bg-white text-xs font-medium text-[#5A635D] hover:text-[#202622] flex items-center justify-center gap-1.5 transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Landing
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setView('landing')}
+              className="flex-1 py-1.5 px-2 rounded-[6px] border border-[#E3E1D8] bg-white text-[11px] font-medium text-[#5A635D] hover:text-[#202622] flex items-center justify-center gap-1 transition"
+            >
+              <ArrowLeft className="w-3 h-3" /> Home
+            </button>
+            <button
+              onClick={() => handleEnterApp('admin', 'analytics')}
+              className="py-1.5 px-2 rounded-[6px] border border-[#E3E1D8] bg-white text-[11px] font-medium text-[#5A635D] hover:text-[#173F35] flex items-center gap-1 transition"
+              title="Internal Administrator Control Tower"
+            >
+              <Lock className="w-3 h-3" /> Ops
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -173,7 +222,7 @@ export default function App() {
               </button>
             </div>
             <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
-              {NAV_GROUPS.map((group) => (
+              {navGroups.map((group) => (
                 <div key={group.title}>
                   <div className="px-2.5 mb-1 font-mono text-[10px] uppercase tracking-wider text-[#5A635D]">
                     {group.title}
@@ -206,7 +255,7 @@ export default function App() {
 
       {/* Main Workspace Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Utility Header */}
+        {/* Top Utility Header: Customer | Company | Transporter */}
         <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-[#E3E1D8] px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -217,7 +266,7 @@ export default function App() {
               <Menu className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-1.5 text-xs text-[#5A635D] truncate">
-              <span className="hidden sm:inline">CargoLoop</span>
+              <span className="hidden sm:inline">{ROLE_META[role].label}</span>
               <ChevronRight className="w-3.5 h-3.5 hidden sm:inline" />
               <span className="font-display font-bold text-sm text-[#202622] truncate">
                 {activeItem.label}
@@ -228,7 +277,7 @@ export default function App() {
           <div className="flex items-center gap-3">
             {/* Notification Bell */}
             <button
-              onClick={() => setActiveTab('analytics')}
+              onClick={() => handleEnterApp('admin', 'analytics')}
               className="relative p-2 rounded-[8px] border border-[#E3E1D8] bg-[#F7F6F0] hover:bg-white transition"
               title="Security & operational alerts"
             >
@@ -240,13 +289,13 @@ export default function App() {
               )}
             </button>
 
-            {/* Role Switcher */}
+            {/* Primary 3-Dashboard Switcher: Customer | Company | Transporter */}
             <div className="inline-flex rounded-[8px] bg-[#F7F6F0] p-0.5 border border-[#E3E1D8]">
-              {(['business', 'transporter', 'admin'] as Role[]).map((r) => (
+              {PRIMARY_ROLES.map((r) => (
                 <button
                   key={r}
                   onClick={() => handleEnterApp(r)}
-                  className={`px-2.5 py-1.5 rounded-[6px] text-xs font-semibold transition ${
+                  className={`px-3 py-1.5 rounded-[6px] text-xs font-semibold transition ${
                     role === r
                       ? 'bg-[#173F35] text-white'
                       : 'text-[#5A635D] hover:text-[#202622]'
@@ -261,10 +310,13 @@ export default function App() {
 
         {/* Workspace Content */}
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
-          {activeTab === 'journey' && <JourneyIntelligence />}
-          {activeTab === 'shipper' && (
+          {activeTab === 'customer' && (
+            <CustomerDashboard onRefreshAll={() => setRefreshKey((k) => k + 1)} />
+          )}
+          {activeTab === 'company' && (
             <ShipperDashboard onRefreshAll={() => setRefreshKey((k) => k + 1)} />
           )}
+          {activeTab === 'journey' && <JourneyIntelligence />}
           {activeTab === 'transporter' && (
             <TransporterDashboard
               onOpenScanner={() => setActiveTab('security')}
@@ -278,7 +330,7 @@ export default function App() {
             <RecoveryCentre onRefreshAll={() => setRefreshKey((k) => k + 1)} />
           )}
           {activeTab === 'reverse' && (
-            <ReverseLogisticsView onGoToShipper={() => setActiveTab('shipper')} />
+            <ReverseLogisticsView onGoToShipper={() => setActiveTab('company')} />
           )}
           {activeTab === 'map' && <LogisticsMap />}
           {activeTab === 'analytics' && <AnalyticsDashboard refreshKey={refreshKey} />}

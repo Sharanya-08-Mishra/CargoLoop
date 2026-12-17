@@ -7,14 +7,26 @@ interface ChatMsg {
   text: string;
 }
 
-const QUICK_PROMPTS = [
-  'Find return cargo for TRK-102',
-  'Where is EM-PKG-0042?',
-  'What reverse logistics opportunities are open?',
-  'How much CO₂ and cost have we saved?',
-];
+const ROLE_PROMPTS: Record<string, string[]> = {
+  customer: [
+    'Where is EM-PKG-0042?',
+    'What was the last verified location of EM-PKG-0091?',
+    'How do I verify my delivery with OTP?',
+  ],
+  company: [
+    'Find the cheapest compatible vehicle for my shipment',
+    'What reverse logistics opportunities are open?',
+    'How much CO₂ and cost have we saved?',
+  ],
+  transporter: [
+    'Find return cargo for TRK-102',
+    'What should I do if TRK-309 breaks down?',
+    'Which route stop is most profitable?',
+  ],
+};
 
 export default function CargoPilotWidget({ role }: { role: string }) {
+  const quickPrompts = ROLE_PROMPTS[role] || ROLE_PROMPTS.company;
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -122,7 +134,7 @@ export default function CargoPilotWidget({ role }: { role: string }) {
 
           {/* Quick Prompts */}
           <div className="px-3 py-2 bg-white border-t border-[#E3E1D8] flex gap-1.5 overflow-x-auto">
-            {QUICK_PROMPTS.map((q) => (
+            {quickPrompts.map((q) => (
               <button
                 key={q}
                 onClick={() => sendMessage(q)}
