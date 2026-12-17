@@ -7,7 +7,7 @@ export default function CraneContainerHero() {
   return (
     <div className="relative w-full bg-white border border-[#E3E1D8] rounded-[12px] overflow-hidden select-none">
       {/* Editorial Background Typography (Inspired by reference) */}
-      <div className="relative h-[380px] sm:h-[430px] flex flex-col justify-between p-6 sm:p-8 bg-gradient-to-b from-[#FAFAF7] to-[#FFFFFF]">
+      <div className="relative h-[430px] sm:h-[470px] flex flex-col justify-between p-6 sm:p-8 bg-gradient-to-b from-[#FAFAF7] to-[#FFFFFF]">
         <div className="font-display font-extrabold text-5xl sm:text-6xl tracking-tight text-[#202622] leading-none z-0">
           Precision
         </div>
@@ -16,16 +16,16 @@ export default function CraneContainerHero() {
           Delivery
         </div>
 
-        {/* Suspended 3D Corrugated Shipping Container Dropping on Crane Pulley */}
+        {/* Bigger 3D Corrugated Shipping Container Dropping Off on Crane Pulley */}
         <div
           key={replayKey}
-          className="absolute inset-0 flex items-start justify-center pointer-events-none z-10"
+          className="absolute inset-0 flex items-center justify-center pointer-events-none z-10"
         >
           <svg
-            viewBox="0 0 520 390"
-            className="w-full max-w-[490px] h-auto cl-crane-drop"
+            viewBox="60 0 400 355"
+            className="w-[104%] max-w-[590px] h-auto cl-crane-drop"
             role="img"
-            aria-label="CargoLoop corrugated shipping container lowered by crane pulley"
+            aria-label="CargoLoop corrugated shipping container dropping off from crane pulley"
           >
             <defs>
               <linearGradient id="frontFace" x1="0" y1="0" x2="1" y2="1">
@@ -42,26 +42,24 @@ export default function CraneContainerHero() {
               </linearGradient>
             </defs>
 
-            {/* Vertical Crane Hoist Cables */}
-            <line x1="255" y1="0" x2="255" y2="52" stroke="#5A635D" strokeWidth="2.4" />
-            <line x1="265" y1="0" x2="265" y2="52" stroke="#5A635D" strokeWidth="2.4" />
-
-            {/* Crane Pulley Block & Hook */}
-            <rect x="247" y="48" width="26" height="24" rx="12" fill="#202622" />
-            <circle cx="260" cy="60" r="7" fill="#5A635D" stroke="#F7F6F0" strokeWidth="1.5" />
-            <path
-              d="M260 72 V84 C260 91 251 92 251 86"
-              fill="none"
-              stroke="#202622"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-            />
-
-            {/* 4 Steel Sling Cables to Container Corner Castings */}
-            <line x1="258" y1="86" x2="108" y2="162" stroke="#5A635D" strokeWidth="1.6" />
-            <line x1="260" y1="86" x2="318" y2="128" stroke="#5A635D" strokeWidth="1.8" />
-            <line x1="262" y1="86" x2="412" y2="152" stroke="#5A635D" strokeWidth="1.6" />
-            <line x1="259" y1="86" x2="215" y2="145" stroke="#8C948E" strokeWidth="1.2" opacity="0.65" />
+            {/* Crane Hoist & Cables (retract slightly on drop-off) */}
+            <g className="cl-crane-cables">
+              <line x1="255" y1="0" x2="255" y2="52" stroke="#5A635D" strokeWidth="2.4" />
+              <line x1="265" y1="0" x2="265" y2="52" stroke="#5A635D" strokeWidth="2.4" />
+              <rect x="247" y="48" width="26" height="24" rx="12" fill="#202622" />
+              <circle cx="260" cy="60" r="7" fill="#5A635D" stroke="#F7F6F0" strokeWidth="1.5" />
+              <path
+                d="M260 72 V84 C260 91 251 92 251 86"
+                fill="none"
+                stroke="#202622"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+              <line x1="258" y1="86" x2="108" y2="162" stroke="#5A635D" strokeWidth="1.6" />
+              <line x1="260" y1="86" x2="318" y2="128" stroke="#5A635D" strokeWidth="1.8" />
+              <line x1="262" y1="86" x2="412" y2="152" stroke="#5A635D" strokeWidth="1.6" />
+              <line x1="259" y1="86" x2="215" y2="145" stroke="#8C948E" strokeWidth="1.2" opacity="0.65" />
+            </g>
 
             {/* Container Bottom Face */}
             <polygon points="108,298 318,274 412,296 202,318" fill="url(#bottomFace)" />
@@ -161,10 +159,10 @@ export default function CraneContainerHero() {
           </svg>
         </div>
 
-        {/* Soft Ground Shadow Beneath Suspended Container */}
+        {/* Soft Ground Shadow Beneath Dropped Container */}
         <div
           key={`sh-${replayKey}`}
-          className="absolute bottom-7 left-1/2 -translate-x-1/2 w-64 h-6 rounded-full bg-[#202622] blur-xl cl-crane-shadow pointer-events-none"
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 w-80 h-7 rounded-full bg-[#202622] blur-xl cl-crane-shadow pointer-events-none"
         />
       </div>
 

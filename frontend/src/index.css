@@ -90,57 +90,64 @@
 
 @keyframes craneDrop {
   0% {
-    transform: translateY(-190px) rotate(-1.6deg);
+    transform: translateY(-270px) rotate(-1.8deg);
     opacity: 0;
   }
-  58% {
-    transform: translateY(8px) rotate(1.1deg);
+  20% {
     opacity: 1;
   }
-  78% {
-    transform: translateY(-4px) rotate(-0.5deg);
+  68% {
+    transform: translateY(16px) rotate(0.9deg);
+    opacity: 1;
+  }
+  82% {
+    transform: translateY(-5px) rotate(-0.35deg);
     opacity: 1;
   }
   100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(4px) rotate(0deg);
     opacity: 1;
   }
 }
 
-@keyframes craneIdleSway {
-  0%, 100% {
-    transform: rotate(0deg) translateY(0px);
+@keyframes craneCableLift {
+  0%, 72% {
+    transform: translateY(0px);
+    opacity: 1;
   }
-  50% {
-    transform: rotate(0.55deg) translateY(2px);
+  100% {
+    transform: translateY(-18px);
+    opacity: 0.72;
   }
 }
 
 @keyframes shadowSettle {
   0% {
-    transform: scale(0.65);
-    opacity: 0.08;
+    transform: scale(0.5);
+    opacity: 0.05;
   }
-  60% {
-    transform: scale(1.04);
-    opacity: 0.24;
+  68% {
+    transform: scale(1.12);
+    opacity: 0.28;
   }
   100% {
-    transform: scale(1);
-    opacity: 0.18;
+    transform: scale(1.05);
+    opacity: 0.22;
   }
 }
 
 .cl-crane-drop {
   transform-origin: 50% 0%;
-  animation:
-    craneDrop 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-    craneIdleSway 5.5s ease-in-out 1.3s infinite;
+  animation: craneDrop 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cl-crane-cables {
+  animation: craneCableLift 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .cl-crane-shadow {
   transform-origin: center;
-  animation: shadowSettle 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: shadowSettle 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes truckDriveAcross {
