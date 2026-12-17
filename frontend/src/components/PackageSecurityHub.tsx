@@ -11,17 +11,16 @@ import {
   Clock,
   Truck,
   KeyRound,
-  AlertTriangle,
   RefreshCw,
 } from 'lucide-react';
 import { api } from '../api';
 
 const TIMELINE_STEPS = [
-  { step: 1, key: 'registered', label: 'Package Registered' },
-  { step: 2, key: 'pickup_verified', label: 'Pickup Verified' },
-  { step: 3, key: 'loaded', label: 'Loaded onto Assigned Vehicle' },
+  { step: 1, key: 'registered', label: 'Registered' },
+  { step: 2, key: 'pickup_verified', label: 'Pickup' },
+  { step: 3, key: 'loaded', label: 'Loaded' },
   { step: 4, key: 'in_transit', label: 'In Transit' },
-  { step: 5, key: 'checkpoint_verified', label: 'Checkpoint Verified' },
+  { step: 5, key: 'checkpoint_verified', label: 'Checkpoint' },
   { step: 6, key: 'out_for_delivery', label: 'Out for Delivery' },
   { step: 7, key: 'delivered', label: 'Delivered' },
 ];
@@ -32,7 +31,6 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
   const [selectedCode, setSelectedCode] = useState('EM-PKG-0042');
   const [detail, setDetail] = useState<any>(null);
 
-  // Scanner state
   const [scanCode, setScanCode] = useState('EM-PKG-0042');
   const [scanAction, setScanAction] = useState('loaded');
   const [scanVehicle, setScanVehicle] = useState('TRK-108');
@@ -41,11 +39,9 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
   const [cameraActive, setCameraActive] = useState(false);
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
 
-  // Alert / feedback state
   const [securityAlert, setSecurityAlert] = useState<any>(null);
   const [scanSuccess, setScanSuccess] = useState<string | null>(null);
 
-  // Delivery OTP state
   const [otpInput, setOtpInput] = useState('');
   const [conditionNotes, setConditionNotes] = useState('Intact, tamper-evident seal verified');
   const [damageReported, setDamageReported] = useState(false);
@@ -161,26 +157,35 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
 
   return (
     <div className="space-y-6">
-      {/* Prominent Misrouting / Wrong Vehicle Security Alert */}
+      <div>
+        <h1 className="font-display text-2xl font-bold text-[#202622]">
+          Package Security & QR Custody Hub
+        </h1>
+        <p className="text-xs text-[#5A635D] mt-0.5">
+          Verify individual packages at every handoff, block wrong-vehicle loading, and audit chain-of-custody.
+        </p>
+      </div>
+
+      {/* Genuine Critical Security Alert (Red reserved strictly for security incidents) */}
       {securityAlert && (
-        <div className="p-6 rounded-2xl bg-red-50 border-2 border-red-400 shadow-md space-y-4 animate-pulse-once">
+        <div className="rounded-[10px] bg-[#FEF2F2] border border-red-300 p-5 space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
-                <ShieldAlert className="w-6 h-6" />
+              <div className="w-9 h-9 rounded-[8px] bg-[#B91C1C] text-white flex items-center justify-center shrink-0">
+                <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xs font-extrabold uppercase tracking-wider text-red-700">
-                  Critical Security Incident #{securityAlert.incidentId} • Loading Rejected
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B91C1C]">
+                  Security Incident #{securityAlert.incidentId} · Loading Rejected
                 </div>
-                <h3 className="font-display text-lg font-extrabold text-red-900">
+                <h3 className="font-display text-base font-bold text-[#7F1D1D]">
                   {securityAlert.error}
                 </h3>
               </div>
             </div>
             <button
               onClick={() => setSecurityAlert(null)}
-              className="text-xs font-semibold text-red-700 hover:underline"
+              className="text-xs font-medium text-[#B91C1C] hover:underline"
             >
               Dismiss
             </button>
@@ -188,45 +193,45 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
 
           {securityAlert.expectedVehicle && (
             <div className="grid sm:grid-cols-3 gap-3 text-xs">
-              <div className="bg-white p-3.5 rounded-xl border border-red-200">
-                <div className="text-slate-500">Expected Assigned Vehicle</div>
-                <div className="font-bold text-emerald-700 text-sm mt-0.5">
+              <div className="bg-white p-3 rounded-[8px] border border-[#E3E1D8]">
+                <div className="text-[#5A635D]">Expected Vehicle</div>
+                <div className="font-mono font-semibold text-[#173F35] text-sm mt-0.5">
                   {securityAlert.expectedVehicle.code}
                 </div>
-                <div className="text-slate-600">{securityAlert.expectedVehicle.route}</div>
+                <div className="text-[#5A635D]">{securityAlert.expectedVehicle.route}</div>
               </div>
-              <div className="bg-white p-3.5 rounded-xl border border-red-300">
-                <div className="text-slate-500">Incorrectly Scanned Vehicle</div>
-                <div className="font-bold text-red-700 text-sm mt-0.5">
+              <div className="bg-white p-3 rounded-[8px] border border-red-200">
+                <div className="text-[#B91C1C]">Incorrectly Scanned Vehicle</div>
+                <div className="font-mono font-semibold text-[#B91C1C] text-sm mt-0.5">
                   {securityAlert.scannedVehicle.code}
                 </div>
-                <div className="text-slate-600">{securityAlert.scannedVehicle.route}</div>
+                <div className="text-[#5A635D]">{securityAlert.scannedVehicle.route}</div>
               </div>
-              <div className="bg-white p-3.5 rounded-xl border border-red-200">
-                <div className="text-slate-500">Intended Destination</div>
-                <div className="font-bold text-[#0F172A] text-sm mt-0.5">
+              <div className="bg-white p-3 rounded-[8px] border border-[#E3E1D8]">
+                <div className="text-[#5A635D]">Intended Destination</div>
+                <div className="font-semibold text-[#202622] text-sm mt-0.5">
                   {securityAlert.intendedDestination}
                 </div>
-                <div className="text-slate-600">Package: {securityAlert.packageCode}</div>
+                <div className="font-mono text-[#5A635D]">{securityAlert.packageCode}</div>
               </div>
             </div>
           )}
 
           {securityAlert.recommendedAction && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-red-200">
-              <div className="text-xs text-slate-700">
-                <strong className="text-red-800">Recommended Corrective Action: </strong>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-[8px] border border-[#E3E1D8]">
+              <p className="text-xs text-[#202622]">
+                <strong className="text-[#B91C1C]">Corrective Action: </strong>
                 {securityAlert.recommendedAction}
-              </div>
+              </p>
               <button
                 onClick={() => {
                   setScanVehicle(securityAlert.expectedVehicle.code);
                   executeScan(securityAlert.packageCode, securityAlert.expectedVehicle.code, 'loaded');
                 }}
-                className="shrink-0 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1.5"
+                className="cl-btn-primary shrink-0 px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                Correct & Re-Scan onto {securityAlert.expectedVehicle.code}
+                Correct & Re-Scan ({securityAlert.expectedVehicle.code})
               </button>
             </div>
           )}
@@ -234,45 +239,42 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
       )}
 
       {scanSuccess && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium flex items-center gap-2">
+        <div className="p-3.5 rounded-[8px] bg-[#EDF2E8] border border-[#B7C9A8] text-[#173F35] text-xs font-medium flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           {scanSuccess}
         </div>
       )}
 
       <div className="grid lg:grid-cols-12 gap-6">
-        {/* Left: QR Scanner & Wrong-Vehicle Loading Gate */}
+        {/* Left: Scanner & Package Selector */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+          <div className="cl-surface p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <QrCode className="w-5 h-5 text-emerald-600" />
-                <h2 className="font-display font-bold text-base text-[#0F172A]">
-                  Package QR Scanner & Loading Gate
-                </h2>
-              </div>
+              <h2 className="font-display font-bold text-sm text-[#202622] flex items-center gap-2">
+                <QrCode className="w-4 h-4 text-[#173F35]" /> Loading Gate & QR Scanner
+              </h2>
               <button
                 onClick={() => setCameraActive((v) => !v)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 flex items-center gap-1.5"
+                className="cl-btn-secondary px-2.5 py-1 text-xs inline-flex items-center gap-1"
               >
                 {cameraActive ? <CameraOff className="w-3.5 h-3.5" /> : <Camera className="w-3.5 h-3.5" />}
-                {cameraActive ? 'Close Camera' : 'Camera Scan'}
+                {cameraActive ? 'Close' : 'Camera'}
               </button>
             </div>
 
             {cameraActive && (
-              <div id="qr-reader-region" className="rounded-xl overflow-hidden border border-slate-200" />
+              <div id="qr-reader-region" className="rounded-[8px] overflow-hidden border border-[#E3E1D8]" />
             )}
 
-            {/* One-Click Hackathon Demo Trigger */}
-            <div className="p-3.5 rounded-xl bg-orange-50 border border-orange-200 space-y-2">
-              <div className="text-xs font-bold text-orange-900 flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-orange-600" />
-                Live Misrouting Prevention Demo
+            {/* Misrouting Test Trigger */}
+            <div className="p-3.5 rounded-[8px] bg-[#FAF0EB] border border-[#D77B55]/40 space-y-2">
+              <div className="font-mono text-[11px] font-semibold text-[#202622]">
+                MISROUTING VERIFICATION TEST
               </div>
-              <p className="text-[11px] text-orange-800">
-                <strong>EM-PKG-0042</strong> is assigned to <strong>TRK-102</strong> (Bengaluru → Hyderabad).
-                Test loading it onto <strong>TRK-108</strong> (Bengaluru → Chennai).
+              <p className="text-[11px] text-[#5A635D]">
+                <span className="font-mono text-[#202622]">EM-PKG-0042</span> is assigned to{' '}
+                <span className="font-mono text-[#173F35]">TRK-102</span> (Bengaluru → Hyderabad).
+                Attempt loading onto <span className="font-mono text-[#B91C1C]">TRK-108</span> (Chennai).
               </p>
               <button
                 onClick={() => {
@@ -281,33 +283,28 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
                   setScanAction('loaded');
                   executeScan('EM-PKG-0042', 'TRK-108', 'loaded');
                 }}
-                className="w-full py-2 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition"
+                className="w-full py-2 rounded-[6px] bg-[#D77B55] text-white text-xs font-semibold hover:opacity-90 transition"
               >
-                Simulate Wrong-Truck Load (EM-PKG-0042 → TRK-108)
+                Simulate Wrong-Truck Scan (EM-PKG-0042 → TRK-108)
               </button>
             </div>
 
-            {/* Manual Scan Form */}
-            <div className="space-y-3 text-sm">
+            <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Package ID (Manual Entry or QR)
-                </label>
+                <label className="block font-medium text-[#5A635D] mb-1">Package ID</label>
                 <input
                   value={scanCode}
                   onChange={(e) => setScanCode(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono text-xs"
-                  placeholder="EM-PKG-0042"
+                  className="w-full px-3 py-2 rounded-[6px] border border-[#E3E1D8] font-mono"
                 />
               </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Scan Event</label>
+                  <label className="block font-medium text-[#5A635D] mb-1">Scan Event</label>
                   <select
                     value={scanAction}
                     onChange={(e) => setScanAction(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                    className="w-full px-3 py-2 rounded-[6px] border border-[#E3E1D8] bg-white"
                   >
                     <option value="pickup_verified">Pickup Verified</option>
                     <option value="loaded">Load onto Vehicle</option>
@@ -317,11 +314,11 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Vehicle at Bay</label>
+                  <label className="block font-medium text-[#5A635D] mb-1">Vehicle at Bay</label>
                   <select
                     value={scanVehicle}
                     onChange={(e) => setScanVehicle(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"
+                    className="w-full px-3 py-2 rounded-[6px] border border-[#E3E1D8] bg-white font-mono"
                   >
                     {vehicles.map((v) => (
                       <option key={v.vehicle_id} value={v.code}>
@@ -331,41 +328,38 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
                   </select>
                 </div>
               </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Location</label>
+                  <label className="block font-medium text-[#5A635D] mb-1">Location</label>
                   <input
                     value={scanLocation}
                     onChange={(e) => setScanLocation(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                    className="w-full px-3 py-2 rounded-[6px] border border-[#E3E1D8]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Handler Name</label>
+                  <label className="block font-medium text-[#5A635D] mb-1">Handler</label>
                   <input
                     value={scanHandler}
                     onChange={(e) => setScanHandler(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
+                    className="w-full px-3 py-2 rounded-[6px] border border-[#E3E1D8]"
                   />
                 </div>
               </div>
-
               <button
                 onClick={() => executeScan()}
-                className="w-full py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800 transition"
+                className="cl-btn-primary w-full py-2.5 text-xs"
               >
-                Verify & Record Package Scan
+                Verify & Record Scan
               </button>
             </div>
           </div>
 
-          {/* Package Selector */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <h3 className="font-display font-bold text-sm text-[#0F172A] mb-3">
-              Tracked Individual Packages ({packages.length})
+          <div className="cl-surface p-5">
+            <h3 className="font-display font-bold text-sm text-[#202622] mb-3">
+              Individual Packages ({packages.length})
             </h3>
-            <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+            <div className="divide-y divide-[#E3E1D8] max-h-60 overflow-y-auto">
               {packages.map((p) => (
                 <button
                   key={p.id}
@@ -373,23 +367,19 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
                     setSelectedCode(p.package_code);
                     setScanCode(p.package_code);
                   }}
-                  className={`w-full text-left p-3 rounded-xl border transition flex items-center justify-between ${
-                    selectedCode === p.package_code
-                      ? 'border-[#0F172A] bg-slate-50'
-                      : 'border-slate-200 hover:border-slate-300'
+                  className={`w-full text-left py-2.5 px-2 transition flex items-center justify-between ${
+                    selectedCode === p.package_code ? 'bg-[#EDF2E8] rounded-[6px]' : 'hover:bg-[#FAFAF7]'
                   }`}
                 >
                   <div>
-                    <div className="font-mono font-bold text-xs text-[#0F172A]">{p.package_code}</div>
-                    <div className="text-xs text-slate-600 truncate max-w-[200px]">{p.product_name}</div>
+                    <div className="font-mono font-semibold text-xs text-[#202622]">{p.package_code}</div>
+                    <div className="text-[11px] text-[#5A635D] truncate max-w-[200px]">{p.product_name}</div>
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                    className={`font-mono text-[10px] px-2 py-0.5 rounded uppercase ${
                       p.is_missing
-                        ? 'bg-red-100 text-red-700'
-                        : p.status === 'delivered'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-slate-100 text-slate-700'
+                        ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                        : 'bg-[#F7F6F0] text-[#173F35]'
                     }`}
                   >
                     {p.status.replaceAll('_', ' ')}
@@ -400,77 +390,72 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
           </div>
         </div>
 
-        {/* Right: Digital Identity, QR Code, 7-Step Timeline & Delivery OTP */}
-        <div className="lg:col-span-7 space-y-5">
+        {/* Right: Package Digital Identity & Custody Timeline */}
+        <div className="lg:col-span-7">
           {detail?.package ? (
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
-              <div className="flex flex-col sm:flex-row justify-between gap-4 border-b border-slate-100 pb-5">
-                <div className="space-y-1.5">
+            <div className="cl-surface p-6 space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between gap-4 border-b border-[#E3E1D8] pb-5">
+                <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-extrabold text-lg text-[#0F172A]">
+                    <span className="font-mono font-semibold text-base text-[#202622]">
                       {detail.package.package_code}
                     </span>
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      {detail.package.status.replaceAll('_', ' ').toUpperCase()}
+                    <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-[#EDF2E8] text-[#173F35]">
+                      {detail.package.status.replaceAll('_', ' ')}
                     </span>
                   </div>
-                  <h3 className="font-display font-bold text-base text-slate-800">
+                  <h3 className="font-display font-bold text-lg text-[#202622]">
                     {detail.package.product_name}
                   </h3>
-                  <p className="text-xs text-slate-500">{detail.package.description}</p>
-                  <div className="text-xs text-slate-600 flex flex-wrap gap-3 pt-1">
-                    <span>Weight: <strong>{detail.package.weight_kg} kg</strong></span>
-                    <span>Dims: <strong>{detail.package.dimensions_cm} cm</strong></span>
-                    <span>Dest: <strong>{detail.package.destination_city}</strong></span>
-                    <span>Vehicle: <strong>{detail.package.assigned_vehicle_code || 'Unassigned'}</strong></span>
+                  <p className="text-xs text-[#5A635D]">{detail.package.description}</p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#5A635D] pt-1 font-mono">
+                    <span>{detail.package.weight_kg} kg</span>
+                    <span>{detail.package.dimensions_cm} cm</span>
+                    <span>Dest: {detail.package.destination_city}</span>
+                    <span>Vehicle: {detail.package.assigned_vehicle_code || 'Unassigned'}</span>
                   </div>
                 </div>
 
-                {/* Privacy-safe QR Code (encodes only package_code) */}
-                <div className="flex flex-col items-center p-3 rounded-xl bg-[#F8FAFC] border border-slate-200 shrink-0">
-                  <QRCodeSVG value={detail.package.package_code} size={96} level="M" />
-                  <span className="text-[10px] font-mono text-slate-500 mt-1.5">
-                    Safe QR • ID Only
-                  </span>
+                <div className="flex flex-col items-center p-3 rounded-[8px] bg-[#F7F6F0] border border-[#E3E1D8] shrink-0">
+                  <QRCodeSVG value={detail.package.package_code} size={92} level="M" fgColor="#173F35" />
+                  <span className="font-mono text-[10px] text-[#5A635D] mt-1.5">ID-ONLY QR</span>
                 </div>
               </div>
 
-              {/* Vehicle Location vs Package Last Verified Location Gap */}
+              {/* Last Verified Scan vs Simulated Vehicle Position */}
               <div className="grid sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200">
-                  <div className="text-slate-500 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                    Package Last Verified Scan
+                <div className="p-3.5 rounded-[8px] bg-[#F7F6F0] border border-[#E3E1D8]">
+                  <div className="text-[#5A635D] flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#173F35]" /> Last Verified Package Scan
                   </div>
-                  <div className="font-bold text-[#0F172A] mt-1">
+                  <div className="font-semibold text-[#202622] mt-1">
                     {detail.package.last_verified_location}
                   </div>
-                  <div className="text-slate-500 mt-0.5">
+                  <div className="text-[11px] text-[#5A635D] mt-0.5">
                     Handler: {detail.package.last_handler_name}
                   </div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200">
-                  <div className="text-slate-500 flex items-center gap-1">
-                    <Truck className="w-3.5 h-3.5 text-[#0F172A]" />
-                    Assigned Vehicle Position (Simulated)
+                <div className="p-3.5 rounded-[8px] bg-[#F7F6F0] border border-[#E3E1D8]">
+                  <div className="text-[#5A635D] flex items-center gap-1.5">
+                    <Truck className="w-3.5 h-3.5 text-[#202622]" /> Vehicle Position (Simulated GPS)
                   </div>
-                  <div className="font-bold text-[#0F172A] mt-1">
+                  <div className="font-semibold text-[#202622] mt-1">
                     {detail.package.vehicle_current_city || 'Not Assigned'}
                   </div>
                   <div
-                    className={`mt-0.5 font-semibold ${
-                      detail.locationGapKm > 50 ? 'text-orange-600' : 'text-emerald-700'
+                    className={`font-mono text-[11px] mt-0.5 font-semibold ${
+                      detail.locationGapKm > 50 ? 'text-[#D77B55]' : 'text-[#173F35]'
                     }`}
                   >
-                    Gap from last verified scan: {detail.locationGapKm} km
+                    Scan-to-Vehicle Gap: {detail.locationGapKm} km
                   </div>
                 </div>
               </div>
 
-              {/* 7-Step Progress Bar */}
+              {/* 7-Stage Custody Progress */}
               <div>
-                <div className="text-xs font-bold text-slate-700 mb-3">
-                  7-Stage Individual Package Custody Timeline
+                <div className="font-mono text-[11px] uppercase tracking-wider text-[#5A635D] mb-2.5">
+                  7-Stage Custody Verification
                 </div>
                 <div className="grid grid-cols-7 gap-1.5">
                   {TIMELINE_STEPS.map((st) => {
@@ -478,13 +463,13 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
                     return (
                       <div key={st.key} className="text-center">
                         <div
-                          className={`h-2 rounded-full mb-1.5 ${
-                            active ? 'bg-emerald-500' : 'bg-slate-200'
+                          className={`h-1.5 rounded-[2px] mb-1.5 ${
+                            active ? 'bg-[#173F35]' : 'bg-[#E3E1D8]'
                           }`}
                         />
                         <div
                           className={`text-[10px] leading-tight ${
-                            active ? 'font-semibold text-[#0F172A]' : 'text-slate-400'
+                            active ? 'font-semibold text-[#202622]' : 'text-[#5A635D]'
                           }`}
                         >
                           {st.label}
@@ -495,29 +480,27 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
                 </div>
               </div>
 
-              {/* Event Log */}
-              <div className="space-y-2.5">
-                <div className="text-xs font-bold text-slate-700">Chain-of-Custody Audit Log</div>
-                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+              {/* Custody Event Log */}
+              <div className="space-y-2">
+                <div className="font-mono text-[11px] uppercase tracking-wider text-[#5A635D]">
+                  Digital Custody Audit Log
+                </div>
+                <div className="divide-y divide-[#E3E1D8] border border-[#E3E1D8] rounded-[8px] max-h-48 overflow-y-auto">
                   {detail.events.map((ev: any) => (
-                    <div
-                      key={ev.id}
-                      className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-start justify-between gap-3"
-                    >
+                    <div key={ev.id} className="p-3 text-xs flex items-start justify-between gap-3 bg-white">
                       <div>
-                        <span className="font-bold text-[#0F172A] uppercase">
+                        <span className="font-mono font-semibold text-[#173F35] uppercase">
                           {ev.event_type.replaceAll('_', ' ')}
                         </span>
-                        <span className="text-slate-500"> • {ev.location}</span>
-                        <div className="text-slate-600 mt-0.5">{ev.notes}</div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
-                          Handler: {ev.handler_name} {ev.vehicle_code ? `• Vehicle: ${ev.vehicle_code}` : ''}
+                        <span className="text-[#5A635D]"> · {ev.location}</span>
+                        <div className="text-[#202622] mt-0.5">{ev.notes}</div>
+                        <div className="text-[11px] text-[#5A635D] mt-0.5">
+                          Handler: {ev.handler_name} {ev.vehicle_code ? `· ${ev.vehicle_code}` : ''}
                         </div>
                       </div>
-                      <div className="text-[10px] text-slate-400 shrink-0 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {ev.timestamp}
-                      </div>
+                      <span className="font-mono text-[10px] text-[#5A635D] shrink-0 flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {ev.timestamp}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -525,17 +508,13 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
 
               {/* Delivery OTP Verification */}
               {detail.package.status !== 'delivered' && (
-                <form
-                  onSubmit={handleVerifyOtp}
-                  className="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
-                      <KeyRound className="w-4 h-4 text-emerald-600" />
-                      Delivery OTP Verification & Condition Sign-off
-                    </div>
-                    <span className="text-[11px] font-mono text-slate-500">
-                      Demo OTP: <strong>{detail.package.delivery_otp}</strong>
+                <form onSubmit={handleVerifyOtp} className="p-4 rounded-[8px] bg-[#F7F6F0] border border-[#E3E1D8] space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#202622] flex items-center gap-1.5">
+                      <KeyRound className="w-4 h-4 text-[#173F35]" /> Delivery OTP Sign-off
+                    </span>
+                    <span className="font-mono text-[11px] text-[#5A635D]">
+                      Demo OTP: <strong className="text-[#202622]">{detail.package.delivery_otp}</strong>
                     </span>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-3 text-xs">
@@ -543,40 +522,37 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
                       required
                       value={otpInput}
                       onChange={(e) => setOtpInput(e.target.value)}
-                      placeholder="Enter 6-digit Receiver OTP"
-                      className="px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono"
+                      placeholder="Enter 6-digit OTP"
+                      className="px-3 py-2 rounded-[6px] border border-[#E3E1D8] bg-white font-mono"
                     />
                     <input
                       value={conditionNotes}
                       onChange={(e) => setConditionNotes(e.target.value)}
-                      placeholder="Package condition notes"
-                      className="px-3 py-2 rounded-lg border border-slate-300 bg-white"
+                      placeholder="Condition notes"
+                      className="px-3 py-2 rounded-[6px] border border-[#E3E1D8] bg-white"
                     />
                   </div>
                   <div className="flex items-center justify-between">
-                    <label className="flex items-center gap-2 text-xs text-slate-600">
+                    <label className="flex items-center gap-2 text-xs text-[#5A635D]">
                       <input
                         type="checkbox"
                         checked={damageReported}
                         onChange={(e) => setDamageReported(e.target.checked)}
                       />
-                      Report package damage
+                      Report cargo damage
                     </label>
-                    <button
-                      type="submit"
-                      className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition"
-                    >
-                      Verify OTP & Complete Delivery
+                    <button type="submit" className="cl-btn-primary px-4 py-2 text-xs">
+                      Verify OTP & Deliver
                     </button>
                   </div>
-                  {otpMessage && <div className="text-xs font-semibold text-emerald-700">{otpMessage}</div>}
-                  {otpError && <div className="text-xs font-semibold text-red-600">{otpError}</div>}
+                  {otpMessage && <div className="text-xs font-medium text-[#173F35]">{otpMessage}</div>}
+                  {otpError && <div className="text-xs font-medium text-[#B91C1C]">{otpError}</div>}
                 </form>
               )}
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-              Select a package to view its digital identity and custody timeline.
+            <div className="cl-surface p-8 text-center text-xs text-[#5A635D]">
+              Select a package to inspect its digital identity and custody timeline.
             </div>
           )}
         </div>

@@ -5,11 +5,55 @@
 @layer base {
   body {
     font-family: 'Inter', system-ui, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #f7f6f0;
+    color: #202622;
   }
 
   h1, h2, h3, h4 {
     font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
   }
+
+  code, pre, .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.cl-surface {
+  background-color: #ffffff;
+  border: 1px solid #e3e1d8;
+  border-radius: 10px;
+}
+
+.cl-btn-primary {
+  background-color: #173f35;
+  color: #ffffff;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.cl-btn-primary:hover {
+  background-color: #102e27;
+}
+
+.cl-btn-secondary {
+  background-color: #ffffff;
+  color: #202622;
+  border: 1px solid #d5d2c7;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.cl-btn-secondary:hover {
+  border-color: #173f35;
+  background-color: #f7f6f0;
 }
