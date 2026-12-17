@@ -6,6 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import db, { initDatabase, CITIES } from './db.js';
 import { matchShipmentToVehicles, haversineKm } from './matching.js';
+import { buildJourneyIntelligence, simulateDisruption } from './journeyEngine.js';
+import { askCargoPilot } from './cargopilot.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,6 +46,19 @@ const STEP_MAP = {
   delivered: 7,
 };
 
+// Role-based access control middleware (checks x-cargoloop-role header when provided)
+function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    const role = (req.headers['x-cargoloop-role'] || '').toString().toLowerCase();
+    if (role && !allowedRoles.includes(role)) {
+      return res.status(403).json({
+        error: `Forbidden: role '${role}' is not authorized for this operation (requires ${allowedRoles.join(' or ')}).`,
+      });
+    }
+    next();
+  };
+}
+
 // --- Health & Cities ---
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'CargoLoop API', cities: Object.keys(CITIES) });
@@ -80,7 +95,7 @@ app.get('/api/vehicles', (_req, res) => {
   res.json(rows);
 });
 
-app.post('/api/vehicles', (req, res) => {
+app.post('/api/vehicles', requireRole('transporter', 'admin'), (req, res) => {
   const {
     code, plate_number, type, driver_name,
     max_weight_kg, available_weight_kg, max_volume_m3, available_volume_m3,
@@ -156,7 +171,7 @@ app.get('/api/shipments', (_req, res) => {
   res.json(rows);
 });
 
-app.post('/api/shipments', (req, res) => {
+app.post('/api/shipments', requireRole('company', 'business', 'admin'), (req, res) => {
   const {
     title, cargo_type, is_reverse_logistics, reverse_category,
     pickup_city, destination_city, total_weight_kg, total_volume_m3,
@@ -538,7 +553,7 @@ app.get('/api/incidents', (_req, res) => {
   res.json(rows);
 });
 
-app.patch('/api/incidents/:id', (req, res) => {
+app.patch('/api/incidents/:id', requireRole('admin', 'transporter'), (req, res) => {
   const { status } = req.body;
   db.prepare('UPDATE security_incidents SET status = ? WHERE id = ?').run(status || 'resolved', req.params.id);
   res.json({ message: 'Incident updated' });
@@ -797,6 +812,110 @@ app.get('/api/overview', (_req, res) => {
       note: 'All metrics are dynamically computed from live SQLite records in CargoLoop.',
     },
   });
+});
+
+// --- Journey Intelligence Engine & Logistics Digital Twin ---
+app.get('/api/journey-intelligence/:vehicleId', (req, res) => {
+  const vehicle = db.prepare(`
+    SELECT v.id as vehicle_id, v.*, r.origin_city, r.origin_lat, r.origin_lng,
+      r.destination_city, r.destination_lat, r.destination_lng,
+      r.departure_time, r.arrival_time, r.distance_km, r.is_return_journey, r.base_rate_per_kg
+    FROM vehicles v
+    JOIN vehicle_routes r ON r.vehicle_id = v.id
+    WHERE v.id = ?
+  `).get(req.params.vehicleId);
+
+  if (!vehicle) return res.status(404).json({ error: 'Vehicle not found' });
+
+  const pendingShipments = db.prepare(`
+    SELECT s.*, b.name as business_name
+    FROM shipments s
+    JOIN businesses b ON s.business_id = b.id
+    WHERE s.status = 'pending'
+    ORDER BY s.id ASC
+  `).all();
+
+  res.json(buildJourneyIntelligence(vehicle, pendingShipments));
+});
+
+app.post('/api/journey-intelligence/simulate-disruption', (req, res) => {
+  const { vehicleId, scenario } = req.body;
+  const targetVehicle = db.prepare(`
+    SELECT v.id as vehicle_id, v.*, r.origin_city, r.destination_city
+    FROM vehicles v
+    LEFT JOIN vehicle_routes r ON r.vehicle_id = v.id
+    WHERE v.id = ?
+  `).get(vehicleId);
+
+  if (!targetVehicle) return res.status(404).json({ error: 'Vehicle not found' });
+
+  const affectedShipments = db.prepare(`
+    SELECT s.*, b.name as business_name
+    FROM shipments s
+    JOIN businesses b ON s.business_id = b.id
+    WHERE s.assigned_vehicle_id = ?
+  `).all(targetVehicle.id);
+
+  const otherVehicles = db.prepare(`
+    SELECT v.id as vehicle_id, v.*, r.origin_city, r.destination_city
+    FROM vehicles v
+    LEFT JOIN vehicle_routes r ON r.vehicle_id = v.id
+    WHERE v.id != ? AND v.available_weight_kg > 0
+  `).all(targetVehicle.id);
+
+  res.json(simulateDisruption(scenario || 'VEHICLE_BREAKDOWN', targetVehicle, affectedShipments, otherVehicles));
+});
+
+// QR-Verified Emergency Package Transfer (preserves full custody history)
+app.post('/api/recovery/emergency-transfer', (req, res) => {
+  const { packageCode, targetVehicleCode, handlerName, qrVerified } = req.body;
+  if (!qrVerified) {
+    return res.status(400).json({ error: 'Individual package QR verification is required before confirming emergency transfer.' });
+  }
+  const pkg = db.prepare('SELECT * FROM packages WHERE UPPER(package_code) = UPPER(?)').get(packageCode);
+  const veh = db.prepare('SELECT * FROM vehicles WHERE UPPER(code) = UPPER(?)').get(targetVehicleCode);
+  if (!pkg || !veh) {
+    return res.status(404).json({ error: 'Package or target backup vehicle not found' });
+  }
+
+  db.prepare('UPDATE packages SET assigned_vehicle_id = ?, status = ?, last_scan_at = datetime(\'now\'), last_handler_name = ? WHERE id = ?')
+    .run(veh.id, 'in_transit', handlerName || 'Emergency Transfer Officer', pkg.id);
+
+  db.prepare(`
+    INSERT INTO tracking_events (package_id, event_type, status_step, location, lat, lng, handler_name, vehicle_id, notes)
+    VALUES (?, 'emergency_transfer', 4, ?, ?, ?, ?, ?, ?)
+  `).run(
+    pkg.id,
+    pkg.last_verified_location,
+    pkg.last_verified_lat,
+    pkg.last_verified_lng,
+    handlerName || 'Emergency Transfer Officer',
+    veh.id,
+    `QR-verified emergency transfer completed onto backup vehicle ${veh.code}`
+  );
+
+  res.json({ message: `Package ${pkg.package_code} QR-verified and transferred to ${veh.code}. Custody history preserved.` });
+});
+
+// --- CargoPilot AI Assistant (Gemini API + Live SQLite Grounding) ---
+app.post('/api/chat', async (req, res) => {
+  const { message, role, history } = req.body || {};
+  if (!message || typeof message !== 'string' || !message.trim()) {
+    return res.status(400).json({ error: 'Message is required' });
+  }
+  if (message.length > 1200) {
+    return res.status(400).json({ error: 'Message exceeds maximum length (1200 characters)' });
+  }
+  try {
+    const result = await askCargoPilot({
+      message: message.trim(),
+      role: role || 'business',
+      history: Array.isArray(history) ? history : [],
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: 'CargoPilot encountered an error generating a response.' });
+  }
 });
 
 app.listen(PORT, () => {

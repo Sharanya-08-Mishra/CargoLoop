@@ -6,16 +6,29 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         display: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
-        navy: {
-          950: '#09111F',
-          900: '#0F172A',
-          800: '#1E293B',
+        forest: {
+          DEFAULT: '#173F35',
+          dark: '#102E27',
+          light: '#23584B',
         },
-        emerald: {
-          600: '#059669',
-          500: '#10B981',
+        sage: {
+          DEFAULT: '#B7C9A8',
+          soft: '#EDF2E8',
+        },
+        ivory: {
+          DEFAULT: '#F7F6F0',
+          border: '#E3E1D8',
+        },
+        charcoal: {
+          DEFAULT: '#202622',
+          muted: '#5A635D',
+        },
+        terracotta: {
+          DEFAULT: '#D77B55',
+          soft: '#FAF0EB',
         },
       },
     },

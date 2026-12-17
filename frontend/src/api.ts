@@ -1,8 +1,17 @@
 const API_BASE = '/api';
 
+let currentRole = 'company';
+export function setApiRole(role: string) {
+  currentRole = role;
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(options?.headers || {}) },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-cargoloop-role': currentRole,
+      ...(options?.headers || {}),
+    },
     ...options,
   });
   const data = await res.json();
@@ -51,6 +60,26 @@ export const api = {
     request<any>(`/recovery/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   getReverseLogistics: () => request<any>('/reverse-logistics'),
   getMapData: () => request<any>('/map-data'),
+  getJourneyIntelligence: (vehicleId: number) =>
+    request<any>(`/journey-intelligence/${vehicleId}`),
+  simulateDisruption: (body: {
+    vehicleId: number;
+    scenario:
+      | 'VEHICLE_BREAKDOWN'
+      | 'HIGHWAY_CLOSURE'
+      | 'SHIPMENT_CANCELLATION'
+      | 'UNEXPECTED_DEMAND'
+      | 'DELAYED_PICKUP';
+  }) =>
+    request<any>('/journey-intelligence/simulate-disruption', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  chatCargoPilot: (body: { message: string; role: string; history: { role: string; text: string }[] }) =>
+    request<{ configured: boolean; model: string; reply: string }>('/chat', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   uploadPhoto: async (file: File): Promise<{ url: string }> => {
     const fd = new FormData();
     fd.append('photo', file);
