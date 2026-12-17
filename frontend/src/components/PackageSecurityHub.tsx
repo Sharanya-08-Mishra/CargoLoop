@@ -157,14 +157,7 @@ export default function PackageSecurityHub({ onRefreshAll }: { onRefreshAll?: ()
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#202622]">
-          Package Security & QR Custody Hub
-        </h1>
-        <p className="text-xs text-[#5A635D] mt-0.5">
-          Verify individual packages at every handoff, block wrong-vehicle loading, and audit chain-of-custody.
-        </p>
-      </div>
+      <h1 className="font-display text-2xl font-bold text-[#202622]">Package Security & QR</h1>
 
       {/* Genuine Critical Security Alert (Red reserved strictly for security incidents) */}
       {securityAlert && (

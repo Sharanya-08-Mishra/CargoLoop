@@ -140,12 +140,7 @@ export default function ShipperDashboard({ onRefreshAll }: { onRefreshAll?: () =
     <div className="space-y-6">
       {/* Top Action & Summary Strip */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#202622]">Shipments & Capacity Matching</h1>
-          <p className="text-xs text-[#5A635D] mt-0.5">
-            Register shipments, compare compatible vehicles, and book unused truck capacity.
-          </p>
-        </div>
+        <h1 className="font-display text-2xl font-bold text-[#202622]">Products & Shipments</h1>
         <button
           onClick={() => setShowCreateForm((v) => !v)}
           className="cl-btn-primary px-4 py-2.5 text-xs inline-flex items-center gap-1.5 self-start"

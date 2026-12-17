@@ -106,18 +106,13 @@ export default function CustomerDashboard({ onRefreshAll }: { onRefreshAll?: () 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#202622]">My Orders & Delivery Tracking</h1>
-          <p className="text-xs text-[#5A635D] mt-0.5">
-            Track your individual packages in real time, verify delivery with OTP, or report issues.
-          </p>
-        </div>
+        <h1 className="font-display text-2xl font-bold text-[#202622]">My Orders</h1>
         <button
           onClick={() => setShowMap((v) => !v)}
           className="cl-btn-secondary px-3.5 py-2 text-xs inline-flex items-center gap-1.5 self-start"
         >
           <Map className="w-3.5 h-3.5 text-[#173F35]" />
-          {showMap ? 'Hide Live Tracking Map' : 'View Live India Tracking Map'}
+          {showMap ? 'Hide Map' : 'Track on Map'}
         </button>
       </div>
 

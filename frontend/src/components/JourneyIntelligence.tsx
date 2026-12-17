@@ -98,16 +98,15 @@ export default function JourneyIntelligence() {
       {/* Header & Vehicle Selector */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#173F35]">
-            PREDICT · POOL · OPTIMIZE · RECOVER
-          </div>
-          <h1 className="font-display text-2xl font-bold text-[#202622]">
-            Journey Intelligence Engine
-          </h1>
-          <p className="text-xs text-[#5A635D] mt-0.5 flex items-center gap-1.5">
-            <Info className="w-3.5 h-3.5 text-[#173F35]" />
-            Transparent rule-based corridor, time-window, and profitability optimization on live SQLite data.
-          </p>
+          <h1 className="font-display text-2xl font-bold text-[#202622]">Journey Intelligence</h1>
+          <details className="text-[11px] text-[#5A635D] mt-1">
+            <summary className="cursor-pointer hover:text-[#173F35] inline-flex items-center gap-1">
+              <Info className="w-3 h-3 text-[#173F35]" /> View calculation details
+            </summary>
+            <p className="mt-1">
+              Rule-based corridor, time-window, and profitability engine (diesel ₹92/L, 4.2 km/L, ₹450 handling) on live SQLite data.
+            </p>
+          </details>
         </div>
 
         <div className="flex items-center gap-2">

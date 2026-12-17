@@ -70,12 +70,7 @@ export default function RecoveryCentre({ onRefreshAll }: { onRefreshAll?: () => 
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#202622]">Cargo Recovery Workspace</h1>
-        <p className="text-xs text-[#5A635D] mt-0.5">
-          Investigate missing packages, trace last verified custody, match unidentified cargo, and dispatch recovery vehicles.
-        </p>
-      </div>
+      <h1 className="font-display text-2xl font-bold text-[#202622]">Cargo Recovery</h1>
 
       {statusMsg && (
         <div className="p-3.5 rounded-[8px] bg-[#EDF2E8] border border-[#B7C9A8] text-[#173F35] text-xs font-medium flex items-center gap-2">

@@ -63,12 +63,7 @@ export default function ReverseLogisticsView({ onGoToShipper }: { onGoToShipper:
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#202622]">Reverse Logistics Marketplace</h1>
-          <p className="text-xs text-[#5A635D] mt-0.5">
-            Register product returns, reusable crates, pallets, and authorized recyclables for empty return journeys.
-          </p>
-        </div>
+        <h1 className="font-display text-2xl font-bold text-[#202622]">Reverse Logistics</h1>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowForm((v) => !v)}

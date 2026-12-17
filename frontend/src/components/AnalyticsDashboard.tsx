@@ -48,12 +48,7 @@ export default function AnalyticsDashboard({ refreshKey }: { refreshKey?: number
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#202622]">Analytics & Sustainability</h1>
-        <p className="text-xs text-[#5A635D] mt-0.5">
-          Real-time operational, security, and environmental metrics calculated directly from SQLite records.
-        </p>
-      </div>
+      <h1 className="font-display text-2xl font-bold text-[#202622]">Analytics & Sustainability</h1>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map((k) => (

@@ -50,12 +50,7 @@ export default function TransporterDashboard({
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#202622]">Fleet & Capacity Management</h1>
-          <p className="text-xs text-[#5A635D] mt-0.5">
-            Monitor truck utilization, publish empty return journeys, and verify package loading.
-          </p>
-        </div>
+        <h1 className="font-display text-2xl font-bold text-[#202622]">Fleet & Capacity</h1>
         <div className="flex items-center gap-2.5">
           <button
             onClick={onOpenScanner}

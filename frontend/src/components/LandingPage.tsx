@@ -247,61 +247,49 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
         </div>
       </section>
 
-      {/* Section 1: The Empty-Mile Problem (Editorial Asymmetric Split) */}
-      <section id="empty-miles" className="bg-white border-y border-[#E3E1D8] py-20">
-        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-5 space-y-4">
+      {/* Section 1: The Empty-Mile Problem */}
+      <section id="empty-miles" className="bg-white border-y border-[#E3E1D8] py-16">
+        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5">
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#D77B55]">
-              01 / THE EMPTY-MILE PROBLEM
+              01 / THE PROBLEM
             </p>
-            <h2 className="font-display text-3xl font-bold text-[#202622] leading-tight">
-              Commercial trucks return empty while nearby shipments wait for dedicated fleets.
+            <h2 className="font-display text-3xl font-bold text-[#202622] leading-tight mt-2">
+              Empty return miles. Unverified packages.
             </h2>
           </div>
-          <div className="lg:col-span-7 space-y-6">
-            <p className="text-[#5A635D] leading-relaxed">
-              Fragmented dispatch leaves freight capacity unused on outbound corridors and completely
-              empty on return legs. Meanwhile, businesses pay full-truck rates for partial loads and
-              struggle with package-level visibility once cargo enters multi-stop hubs.
-            </p>
-            <div className="grid sm:grid-cols-2 gap-6 pt-2">
-              <div className="border-l-2 border-[#D77B55] pl-4 space-y-1">
-                <div className="font-display font-bold text-[#202622]">Underutilized Capacity</div>
-                <p className="text-sm text-[#5A635D]">
-                  Empty return trips waste diesel, inflate freight tariffs, and multiply highway emissions.
-                </p>
-              </div>
-              <div className="border-l-2 border-[#173F35] pl-4 space-y-1">
-                <div className="font-display font-bold text-[#202622]">Package-Level Blind Spots</div>
-                <p className="text-sm text-[#5A635D]">
-                  Truck-only GPS cannot detect when a single crate is loaded onto the wrong vehicle or left behind at a hub.
-                </p>
-              </div>
+          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
+            <div className="border-l-2 border-[#D77B55] pl-4 space-y-1">
+              <div className="font-display font-bold text-[#202622]">Unused Capacity</div>
+              <p className="text-sm text-[#5A635D]">
+                Trucks return empty while nearby shipments wait for dedicated fleets.
+              </p>
+            </div>
+            <div className="border-l-2 border-[#173F35] pl-4 space-y-1">
+              <div className="font-display font-bold text-[#202622]">Package Blind Spots</div>
+              <p className="text-sm text-[#5A635D]">
+                Truck-level GPS misses wrong-vehicle loading and hub handoff losses.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 2: Smart Capacity Matching (Functional Preview Table) */}
-      <section id="matching" className="max-w-7xl mx-auto px-6 py-20">
-        <div className="grid lg:grid-cols-12 gap-12 items-center">
+      {/* Section 2: Smart Capacity Matching */}
+      <section id="matching" className="max-w-7xl mx-auto px-6 py-16">
+        <div className="grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 space-y-4">
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#173F35]">
-              02 / SMART CAPACITY MATCHING
+              02 / SMART MATCHING
             </p>
             <h2 className="font-display text-3xl font-bold text-[#202622] leading-tight">
               Hard constraints first. Weighted ranking second.
             </h2>
-            <p className="text-sm text-[#5A635D] leading-relaxed">
-              Every shipment is evaluated against real vehicle weight, volume, cargo compatibility,
-              corridor detour, and delivery deadline. Incompatible trucks are filtered out with
-              clear reasons; valid matches are ranked transparently.
-            </p>
-            <ul className="space-y-2 text-sm text-[#202622] pt-2">
+            <ul className="space-y-2 text-sm text-[#202622] pt-1">
               {[
-                'Automatic overbooking prevention on every booking',
-                '18% return-journey discount on empty backhaul routes',
-                'Live remaining weight and volume updates in SQLite',
+                'Overbooking prevented on every booking',
+                '18% backhaul discount on return corridors',
+                'Live weight and volume updates in SQLite',
               ].map((line) => (
                 <li key={line} className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#173F35] shrink-0" />
@@ -311,7 +299,7 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
             </ul>
             <button
               onClick={() => onEnterApp('business')}
-              className="cl-btn-secondary px-4 py-2 text-xs inline-flex items-center gap-1.5 mt-2"
+              className="cl-btn-secondary px-4 py-2 text-xs inline-flex items-center gap-1.5"
             >
               Try Smart Matching <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -395,19 +383,17 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
 
           <div className="lg:col-span-6 order-1 lg:order-2 space-y-4">
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#173F35]">
-              03 / INDIVIDUAL PACKAGE SECURITY
+              03 / PACKAGE SECURITY
             </p>
             <h2 className="font-display text-3xl font-bold text-[#202622] leading-tight">
-              Every single package carries its own QR identity and custody log.
+              Every package carries its own QR identity.
             </h2>
-            <p className="text-sm text-[#5A635D] leading-relaxed">
-              Instead of assuming a package is inside a truck, CargoLoop verifies each unit at
-              pickup, loading, checkpoints, and OTP-secured delivery. Privacy-safe QR codes encode
-              only the package ID—never exposing receiver details publicly.
+            <p className="text-sm text-[#5A635D]">
+              Verified at pickup, loading, checkpoints, and OTP delivery. Privacy-safe QR codes encode only the package ID.
             </p>
             <button
               onClick={() => onEnterApp('admin', 'security')}
-              className="cl-btn-primary px-5 py-2.5 text-xs inline-flex items-center gap-2 mt-1"
+              className="cl-btn-primary px-5 py-2.5 text-xs inline-flex items-center gap-2"
             >
               <QrCode className="w-4 h-4" />
               Test Wrong-Vehicle Detection
