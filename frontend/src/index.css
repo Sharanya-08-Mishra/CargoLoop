@@ -87,3 +87,58 @@
 .cl-animated-route {
   animation: dashFlow 1.4s linear infinite;
 }
+
+@keyframes craneDrop {
+  0% {
+    transform: translateY(-190px) rotate(-1.6deg);
+    opacity: 0;
+  }
+  58% {
+    transform: translateY(8px) rotate(1.1deg);
+    opacity: 1;
+  }
+  78% {
+    transform: translateY(-4px) rotate(-0.5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0px) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes craneIdleSway {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(0.55deg) translateY(2px);
+  }
+}
+
+@keyframes shadowSettle {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.08;
+  }
+  60% {
+    transform: scale(1.04);
+    opacity: 0.24;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.18;
+  }
+}
+
+.cl-crane-drop {
+  transform-origin: 50% 0%;
+  animation:
+    craneDrop 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    craneIdleSway 5.5s ease-in-out 1.3s infinite;
+}
+
+.cl-crane-shadow {
+  transform-origin: center;
+  animation: shadowSettle 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

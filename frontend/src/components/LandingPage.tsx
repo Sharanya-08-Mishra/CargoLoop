@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -12,38 +11,13 @@ import {
   BarChart3,
 } from 'lucide-react';
 import BrandMark from './BrandMark';
+import CraneContainerHero from './CraneContainerHero';
 
 interface LandingPageProps {
   onEnterApp: (role: 'business' | 'transporter' | 'admin', initialTab?: string) => void;
 }
 
 export default function LandingPage({ onEnterApp }: LandingPageProps) {
-  const [routeStage, setRouteStage] = useState<'empty' | 'matched' | 'verified'>('matched');
-
-  const stageMeta = {
-    empty: {
-      label: '01 / Empty Return',
-      fill: 18,
-      weight: '1,440 / 8,000 kg',
-      status: '6,560 kg unused capacity',
-      barColor: '#D77B55',
-    },
-    matched: {
-      label: '02 / Capacity Matched',
-      fill: 74,
-      weight: '5,920 / 8,000 kg',
-      status: '2 compatible shipments consolidated',
-      barColor: '#173F35',
-    },
-    verified: {
-      label: '03 / QR Verified',
-      fill: 89,
-      weight: '7,120 / 8,000 kg',
-      status: 'All packages verified for TRK-102',
-      barColor: '#173F35',
-    },
-  }[routeStage];
-
   return (
     <div className="min-h-screen bg-[#F7F6F0] text-[#202622]">
       {/* Navigation */}
@@ -117,132 +91,9 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
             </div>
           </div>
 
-          {/* Right Precision SVG Route & Capacity Panel */}
+          {/* Right Crane-Drop Shipping Container Hero Animation */}
           <div className="lg:col-span-6">
-            <div className="bg-white border border-[#E3E1D8] rounded-[12px] overflow-hidden">
-              {/* Top Strip */}
-              <div className="px-5 py-3.5 border-b border-[#E3E1D8] flex items-center justify-between bg-[#FAFAF7]">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#173F35]" />
-                  <span className="font-mono text-xs font-medium text-[#202622]">
-                    CORRIDOR: BLR → HYD (570 KM)
-                  </span>
-                </div>
-                <span className="font-mono text-[11px] text-[#5A635D]">TRK-102 · RETURN TRIP</span>
-              </div>
-
-              {/* Custom Precision SVG Route Diagram */}
-              <div className="p-6 bg-[#FFFFFF]">
-                <svg
-                  viewBox="0 0 520 210"
-                  className="w-full h-auto"
-                  role="img"
-                  aria-label="CargoLoop corridor route diagram from Bengaluru to Hyderabad with intermediate checkpoints"
-                >
-                  {/* Subtle coordinate grid */}
-                  <g stroke="#F0EFE9" strokeWidth="1">
-                    <line x1="0" y1="50" x2="520" y2="50" />
-                    <line x1="0" y1="105" x2="520" y2="105" />
-                    <line x1="0" y1="160" x2="520" y2="160" />
-                    <line x1="130" y1="0" x2="130" y2="210" />
-                    <line x1="260" y1="0" x2="260" y2="210" />
-                    <line x1="390" y1="0" x2="390" y2="210" />
-                  </g>
-
-                  {/* Secondary branch route (BLR -> Chennai) */}
-                  <path
-                    d="M 54 150 Q 170 182 464 176"
-                    fill="none"
-                    stroke="#E3E1D8"
-                    strokeWidth="2"
-                    strokeDasharray="5 5"
-                  />
-                  <circle cx="464" cy="176" r="4" fill="#B7C9A8" />
-                  <text x="415" y="196" fill="#5A635D" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                    MAA (TRK-108)
-                  </text>
-
-                  {/* Primary active corridor (BLR -> Anantapur -> Kurnool -> HYD) */}
-                  <path
-                    d="M 54 150 C 145 148, 195 104, 260 94 C 330 82, 390 54, 464 46"
-                    fill="none"
-                    stroke={routeStage === 'empty' ? '#D77B55' : '#173F35'}
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-
-                  {/* Waypoints */}
-                  <g>
-                    <circle cx="54" cy="150" r="6" fill="#173F35" />
-                    <text x="34" y="174" fill="#202622" fontSize="11" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                      BLR
-                    </text>
-
-                    <circle cx="195" cy="112" r="4.5" fill="#FFFFFF" stroke="#173F35" strokeWidth="2" />
-                    <text x="165" y="132" fill="#5A635D" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                      Anantapur
-                    </text>
-
-                    <circle cx="322" cy="76" r="4.5" fill="#FFFFFF" stroke="#173F35" strokeWidth="2" />
-                    <text x="300" y="96" fill="#5A635D" fontSize="10" fontFamily="IBM Plex Mono, monospace">
-                      Kurnool
-                    </text>
-
-                    <circle cx="464" cy="46" r="6" fill="#D77B55" />
-                    <text x="446" y="32" fill="#202622" fontSize="11" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                      HYD
-                    </text>
-                  </g>
-
-                  {/* Shipment callout label */}
-                  <g transform="translate(210, 14)">
-                    <rect width="176" height="36" rx="6" fill="#F7F6F0" stroke="#E3E1D8" />
-                    <text x="10" y="15" fill="#173F35" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-                      EM-PKG-0042 · VERIFIED
-                    </text>
-                    <text x="10" y="29" fill="#5A635D" fontSize="9.5" fontFamily="Inter, sans-serif">
-                      Assigned: TRK-102 (48.5 kg)
-                    </text>
-                  </g>
-                </svg>
-
-                {/* Interactive Stage Switcher */}
-                <div className="mt-4 pt-4 border-t border-[#E3E1D8] space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    {(['empty', 'matched', 'verified'] as const).map((st) => (
-                      <button
-                        key={st}
-                        onClick={() => setRouteStage(st)}
-                        className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-[6px] border transition ${
-                          routeStage === st
-                            ? 'bg-[#173F35] text-white border-[#173F35]'
-                            : 'bg-[#F7F6F0] text-[#5A635D] border-[#E3E1D8] hover:text-[#202622]'
-                        }`}
-                      >
-                        {st === 'empty' ? 'Empty Return' : st === 'matched' ? 'Matched Load' : 'QR Verified'}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-medium text-[#202622]">{stageMeta.label}</span>
-                      <span className="font-mono text-[#5A635D]">{stageMeta.weight}</span>
-                    </div>
-                    <div className="w-full h-2.5 bg-[#F0EFE9] rounded-[4px] overflow-hidden">
-                      <div
-                        className="h-full transition-all duration-500 rounded-[4px]"
-                        style={{ width: `${stageMeta.fill}%`, backgroundColor: stageMeta.barColor }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between text-xs text-[#5A635D]">
-                      <span>{stageMeta.status}</span>
-                      <span className="font-semibold text-[#173F35]">{stageMeta.fill}% utilized</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <CraneContainerHero />
           </div>
         </div>
       </section>
