@@ -8,6 +8,7 @@ import db, { initDatabase, CITIES } from './db.js';
 import { matchShipmentToVehicles, haversineKm } from './matching.js';
 import { buildJourneyIntelligence, simulateDisruption } from './journeyEngine.js';
 import { askCargoPilot } from './cargopilot.js';
+import { getRoadRoute, geocodeAddress, getCorridorWeather } from './externalApis.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -499,16 +500,29 @@ app.post('/api/packages/:code/scan', (req, res) => {
   });
 });
 
-// --- Delivery OTP Verification + Damage Reporting ---
+// --- Delivery OTP Verification + Damage Reporting (Single-use + Rate Limited) ---
+const otpFailedAttempts = new Map();
+
 app.post('/api/packages/:code/verify-delivery', (req, res) => {
   const { otp, verifiedBy, conditionNotes, damageReported, proofPhotoUrl } = req.body;
+  const codeKey = String(req.params.code || '').toUpperCase();
+  const attempts = otpFailedAttempts.get(codeKey) || 0;
+  if (attempts >= 5) {
+    return res.status(429).json({ error: 'Too many failed OTP attempts. Please contact dispatch.' });
+  }
+
   const pkg = db.prepare('SELECT * FROM packages WHERE UPPER(package_code) = UPPER(?)').get(req.params.code);
   if (!pkg) {
     return res.status(404).json({ error: 'Package not found' });
   }
+  if (pkg.status === 'delivered') {
+    return res.status(409).json({ error: 'OTP already used: package is already verified and delivered.' });
+  }
   if (String(otp).trim() !== String(pkg.delivery_otp)) {
+    otpFailedAttempts.set(codeKey, attempts + 1);
     return res.status(400).json({ error: 'Invalid delivery OTP. Verification rejected.' });
   }
+  otpFailedAttempts.delete(codeKey);
 
   db.prepare(`
     UPDATE delivery_verifications
@@ -916,6 +930,31 @@ app.post('/api/chat', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'CargoPilot encountered an error generating a response.' });
   }
+});
+
+// --- Live External APIs: OSRM Routing, Nominatim Geocoding, Open-Meteo Weather ---
+app.get('/api/route', async (req, res) => {
+  const { fromLat, fromLng, toLat, toLng } = req.query;
+  if (!fromLat || !fromLng || !toLat || !toLng) {
+    return res.status(400).json({ error: 'fromLat, fromLng, toLat, and toLng are required' });
+  }
+  const route = await getRoadRoute(Number(fromLat), Number(fromLng), Number(toLat), Number(toLng));
+  res.json(route);
+});
+
+app.get('/api/geocode', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (!q) return res.status(400).json({ error: 'Query parameter q is required' });
+  const data = await geocodeAddress(q);
+  res.json(data);
+});
+
+app.get('/api/weather', async (req, res) => {
+  const { lat, lng, city } = req.query;
+  const targetLat = Number(lat) || CITIES[String(city)]?.lat || CITIES.Bengaluru.lat;
+  const targetLng = Number(lng) || CITIES[String(city)]?.lng || CITIES.Bengaluru.lng;
+  const data = await getCorridorWeather(targetLat, targetLng, String(city || 'Bengaluru'));
+  res.json(data);
 });
 
 app.listen(PORT, () => {

@@ -80,6 +80,12 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  getRoadRoute: (fromLat: number, fromLng: number, toLat: number, toLng: number) =>
+    request<any>(`/route?fromLat=${fromLat}&fromLng=${fromLng}&toLat=${toLat}&toLng=${toLng}`),
+  geocodeAddress: (q: string) =>
+    request<any>(`/geocode?q=${encodeURIComponent(q)}`),
+  getWeather: (city: string) =>
+    request<any>(`/weather?city=${encodeURIComponent(city)}`),
   uploadPhoto: async (file: File): Promise<{ url: string }> => {
     const fd = new FormData();
     fd.append('photo', file);

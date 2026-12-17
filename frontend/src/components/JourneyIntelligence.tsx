@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Zap,
   Info,
+  CloudSun,
 } from 'lucide-react';
 import { api } from '../api';
 
@@ -16,6 +17,7 @@ export default function JourneyIntelligence() {
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [selectedVehicleId, setSelectedVehicleId] = useState<number>(1);
   const [intel, setIntel] = useState<any>(null);
+  const [weather, setWeather] = useState<any>(null);
   const [simResult, setSimResult] = useState<any>(null);
   const [simLoading, setSimLoading] = useState(false);
   const [reserveMsg, setReserveMsg] = useState<string | null>(null);
@@ -33,6 +35,9 @@ export default function JourneyIntelligence() {
     try {
       const data = await api.getJourneyIntelligence(vehId);
       setIntel(data);
+      if (data?.vehicle?.destinationCity) {
+        api.getWeather(data.vehicle.destinationCity).then(setWeather).catch(() => setWeather(null));
+      }
     } catch {
       setIntel(null);
     }
@@ -109,7 +114,20 @@ export default function JourneyIntelligence() {
           </details>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {weather && weather.source === 'OPEN_METEO_LIVE' && (
+            <span
+              className={`px-2.5 py-1.5 rounded-[6px] border text-[11px] font-mono inline-flex items-center gap-1.5 ${
+                weather.disruptionRisk === 'high'
+                  ? 'bg-[#FEF2F2] border-red-200 text-[#B91C1C]'
+                  : 'bg-white border-[#E3E1D8] text-[#5A635D]'
+              }`}
+              title={`Open-Meteo live weather for ${weather.city}`}
+            >
+              <CloudSun className="w-3.5 h-3.5 text-[#173F35]" />
+              {weather.city}: {weather.temperatureC}°C · {weather.advisory}
+            </span>
+          )}
           <label className="text-xs font-medium text-[#5A635D]">Vehicle:</label>
           <select
             value={selectedVehicleId}
