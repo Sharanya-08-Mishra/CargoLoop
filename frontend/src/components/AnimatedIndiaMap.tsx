@@ -7,6 +7,7 @@ import {
   Marker,
   Tooltip,
   Popup,
+  Pane,
   useMap,
 } from 'react-leaflet';
 import L from 'leaflet';
@@ -463,56 +464,74 @@ export default function AnimatedIndiaMap() {
           >
             <MapViewportController viewMode={viewMode} resetNonce={resetNonce} />
 
-            {/* Authentic Local India GeoJSON with State Boundaries */}
-            {geoData && (
-              <GeoJSON
-                data={geoData}
-                style={{
-                  fillColor: '#DDE7D5',
-                  fillOpacity: 1,
-                  color: '#9CB38E',
-                  weight: 1,
-                }}
-              />
-            )}
+            {/* Authentic Local India GeoJSON with State Boundaries (zIndex 350) */}
+            <Pane name="india-land" style={{ zIndex: 350 }}>
+              {geoData && (
+                <GeoJSON
+                  data={geoData}
+                  style={{
+                    fillColor: '#DDE7D5',
+                    fillOpacity: 1,
+                    color: '#9CB38E',
+                    weight: 1,
+                  }}
+                />
+              )}
+            </Pane>
 
-            {/* Highway Corridors (Real Multi-Waypoint Indian Highways) */}
-            {Object.entries(HIGHWAY_ROUTES).map(([key, coords]) => (
-              <Polyline
-                key={key}
-                positions={coords}
-                pathOptions={{
-                  color: key === 'NH44_BLR_HYD' ? '#173F35' : '#23584B',
-                  weight: key === 'NH44_BLR_HYD' ? 3 : 2,
-                  dashArray: '6 6',
-                  className: 'cl-animated-route',
-                }}
-              />
-            ))}
+            {/* Highway Corridors rendered ABOVE land polygons (zIndex 450) */}
+            <Pane name="route-lines" style={{ zIndex: 450 }}>
+              {Object.entries(HIGHWAY_ROUTES).map(([key, coords]) => (
+                <div key={key}>
+                  {/* Subtle solid road under-stroke for high contrast */}
+                  <Polyline
+                    positions={coords}
+                    pathOptions={{
+                      color: '#FFFFFF',
+                      weight: key === 'NH44_BLR_HYD' ? 5.5 : 4,
+                      opacity: 0.85,
+                    }}
+                  />
+                  {/* Animated forest-green dashed route line */}
+                  <Polyline
+                    positions={coords}
+                    pathOptions={{
+                      color: key === 'NH44_BLR_HYD' ? '#173F35' : '#23584B',
+                      weight: key === 'NH44_BLR_HYD' ? 3.5 : 2.5,
+                      opacity: 0.95,
+                      dashArray: '8 6',
+                      className: 'cl-animated-route',
+                    }}
+                  />
+                </div>
+              ))}
+            </Pane>
 
-            {/* 11 Authentic Lat/Lng City Markers */}
-            {INDIA_CITIES.map((c) => (
-              <CircleMarker
-                key={c.code}
-                center={[c.lat, c.lng]}
-                radius={c.active ? 4.5 : 3}
-                pathOptions={{
-                  color: '#FFFFFF',
-                  weight: 1.5,
-                  fillColor: c.active ? '#D77B55' : '#173F35',
-                  fillOpacity: 1,
-                }}
-              >
-                <Tooltip
-                  permanent={viewMode === 'journey' ? c.active : ['DEL', 'BOM', 'BLR', 'HYD', 'MAA', 'CCU', 'AMD'].includes(c.code)}
-                  direction={c.dir}
-                  offset={[0, 0]}
-                  className="cl-city-tooltip"
+            {/* 11 Authentic Lat/Lng City Markers (zIndex 500) */}
+            <Pane name="city-nodes" style={{ zIndex: 500 }}>
+              {INDIA_CITIES.map((c) => (
+                <CircleMarker
+                  key={c.code}
+                  center={[c.lat, c.lng]}
+                  radius={c.active ? 5 : 3.5}
+                  pathOptions={{
+                    color: '#FFFFFF',
+                    weight: 1.8,
+                    fillColor: c.active ? '#D77B55' : '#173F35',
+                    fillOpacity: 1,
+                  }}
                 >
-                  {c.name}
-                </Tooltip>
-              </CircleMarker>
-            ))}
+                  <Tooltip
+                    permanent={viewMode === 'journey' ? c.active : ['DEL', 'BOM', 'BLR', 'HYD', 'MAA', 'CCU', 'AMD'].includes(c.code)}
+                    direction={c.dir}
+                    offset={[0, 0]}
+                    className="cl-city-tooltip"
+                  >
+                    {c.name}
+                  </Tooltip>
+                </CircleMarker>
+              ))}
+            </Pane>
 
             {/* Miniature Rotated SVG Delivery Trucks (Details on Hover/Click — No Clutter) */}
             {trucks.map((t) => (
