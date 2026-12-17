@@ -46,6 +46,19 @@ const STEP_MAP = {
   delivered: 7,
 };
 
+// Role-based access control middleware (checks x-cargoloop-role header when provided)
+function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    const role = (req.headers['x-cargoloop-role'] || '').toString().toLowerCase();
+    if (role && !allowedRoles.includes(role)) {
+      return res.status(403).json({
+        error: `Forbidden: role '${role}' is not authorized for this operation (requires ${allowedRoles.join(' or ')}).`,
+      });
+    }
+    next();
+  };
+}
+
 // --- Health & Cities ---
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'CargoLoop API', cities: Object.keys(CITIES) });
@@ -82,7 +95,7 @@ app.get('/api/vehicles', (_req, res) => {
   res.json(rows);
 });
 
-app.post('/api/vehicles', (req, res) => {
+app.post('/api/vehicles', requireRole('transporter', 'admin'), (req, res) => {
   const {
     code, plate_number, type, driver_name,
     max_weight_kg, available_weight_kg, max_volume_m3, available_volume_m3,
@@ -158,7 +171,7 @@ app.get('/api/shipments', (_req, res) => {
   res.json(rows);
 });
 
-app.post('/api/shipments', (req, res) => {
+app.post('/api/shipments', requireRole('company', 'business', 'admin'), (req, res) => {
   const {
     title, cargo_type, is_reverse_logistics, reverse_category,
     pickup_city, destination_city, total_weight_kg, total_volume_m3,
@@ -540,7 +553,7 @@ app.get('/api/incidents', (_req, res) => {
   res.json(rows);
 });
 
-app.patch('/api/incidents/:id', (req, res) => {
+app.patch('/api/incidents/:id', requireRole('admin', 'transporter'), (req, res) => {
   const { status } = req.body;
   db.prepare('UPDATE security_incidents SET status = ? WHERE id = ?').run(status || 'resolved', req.params.id);
   res.json({ message: 'Incident updated' });

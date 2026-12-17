@@ -28,7 +28,7 @@ import LogisticsMap from './components/LogisticsMap';
 import AnalyticsDashboard from './components/AnalyticsDashboard';
 import JourneyIntelligence from './components/JourneyIntelligence';
 import CargoPilotWidget from './components/CargoPilotWidget';
-import { api } from './api';
+import { api, setApiRole } from './api';
 
 type Role = 'customer' | 'company' | 'transporter' | 'admin';
 
@@ -114,6 +114,7 @@ export default function App() {
   const handleEnterApp = (selectedRole: 'business' | 'transporter' | 'admin' | Role, initialTab?: string) => {
     const mapped: Role = selectedRole === 'business' ? 'company' : selectedRole;
     setRole(mapped);
+    setApiRole(mapped);
     if (initialTab) {
       setActiveTab(initialTab);
     } else if (mapped === 'customer') {
