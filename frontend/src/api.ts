@@ -66,6 +66,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  chatCargoPilot: (body: { message: string; role: string; history: { role: string; text: string }[] }) =>
+    request<{ configured: boolean; model: string; reply: string }>('/chat', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   uploadPhoto: async (file: File): Promise<{ url: string }> => {
     const fd = new FormData();
     fd.append('photo', file);

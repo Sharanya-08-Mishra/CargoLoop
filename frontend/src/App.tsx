@@ -24,6 +24,7 @@ import ReverseLogisticsView from './components/ReverseLogisticsView';
 import LogisticsMap from './components/LogisticsMap';
 import AnalyticsDashboard from './components/AnalyticsDashboard';
 import JourneyIntelligence from './components/JourneyIntelligence';
+import CargoPilotWidget from './components/CargoPilotWidget';
 import { api } from './api';
 
 type Role = 'business' | 'transporter' | 'admin';
@@ -283,6 +284,7 @@ export default function App() {
           {activeTab === 'analytics' && <AnalyticsDashboard refreshKey={refreshKey} />}
         </main>
       </div>
+      <CargoPilotWidget role={role} />
     </div>
   );
 }

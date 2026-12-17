@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import db, { initDatabase, CITIES } from './db.js';
 import { matchShipmentToVehicles, haversineKm } from './matching.js';
 import { buildJourneyIntelligence, simulateDisruption } from './journeyEngine.js';
+import { askCargoPilot } from './cargopilot.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -881,6 +882,27 @@ app.post('/api/recovery/emergency-transfer', (req, res) => {
   );
 
   res.json({ message: `Package ${pkg.package_code} QR-verified and transferred to ${veh.code}. Custody history preserved.` });
+});
+
+// --- CargoPilot AI Assistant (Gemini API + Live SQLite Grounding) ---
+app.post('/api/chat', async (req, res) => {
+  const { message, role, history } = req.body || {};
+  if (!message || typeof message !== 'string' || !message.trim()) {
+    return res.status(400).json({ error: 'Message is required' });
+  }
+  if (message.length > 1200) {
+    return res.status(400).json({ error: 'Message exceeds maximum length (1200 characters)' });
+  }
+  try {
+    const result = await askCargoPilot({
+      message: message.trim(),
+      role: role || 'business',
+      history: Array.isArray(history) ? history : [],
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: 'CargoPilot encountered an error generating a response.' });
+  }
 });
 
 app.listen(PORT, () => {
