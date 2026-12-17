@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import db, { initDatabase, CITIES } from './db.js';
 import { matchShipmentToVehicles, haversineKm } from './matching.js';
+import { buildJourneyIntelligence, simulateDisruption } from './journeyEngine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -797,6 +798,58 @@ app.get('/api/overview', (_req, res) => {
       note: 'All metrics are dynamically computed from live SQLite records in CargoLoop.',
     },
   });
+});
+
+// --- Journey Intelligence Engine & Logistics Digital Twin ---
+app.get('/api/journey-intelligence/:vehicleId', (req, res) => {
+  const vehicle = db.prepare(`
+    SELECT v.id as vehicle_id, v.*, r.origin_city, r.origin_lat, r.origin_lng,
+      r.destination_city, r.destination_lat, r.destination_lng,
+      r.departure_time, r.arrival_time, r.distance_km, r.is_return_journey, r.base_rate_per_kg
+    FROM vehicles v
+    JOIN vehicle_routes r ON r.vehicle_id = v.id
+    WHERE v.id = ?
+  `).get(req.params.vehicleId);
+
+  if (!vehicle) return res.status(404).json({ error: 'Vehicle not found' });
+
+  const pendingShipments = db.prepare(`
+    SELECT s.*, b.name as business_name
+    FROM shipments s
+    JOIN businesses b ON s.business_id = b.id
+    WHERE s.status = 'pending'
+    ORDER BY s.id ASC
+  `).all();
+
+  res.json(buildJourneyIntelligence(vehicle, pendingShipments));
+});
+
+app.post('/api/journey-intelligence/simulate-disruption', (req, res) => {
+  const { vehicleId, scenario } = req.body;
+  const targetVehicle = db.prepare(`
+    SELECT v.id as vehicle_id, v.*, r.origin_city, r.destination_city
+    FROM vehicles v
+    LEFT JOIN vehicle_routes r ON r.vehicle_id = v.id
+    WHERE v.id = ?
+  `).get(vehicleId);
+
+  if (!targetVehicle) return res.status(404).json({ error: 'Vehicle not found' });
+
+  const affectedShipments = db.prepare(`
+    SELECT s.*, b.name as business_name
+    FROM shipments s
+    JOIN businesses b ON s.business_id = b.id
+    WHERE s.assigned_vehicle_id = ?
+  `).all(targetVehicle.id);
+
+  const otherVehicles = db.prepare(`
+    SELECT v.id as vehicle_id, v.*, r.origin_city, r.destination_city
+    FROM vehicles v
+    LEFT JOIN vehicle_routes r ON r.vehicle_id = v.id
+    WHERE v.id != ? AND v.available_weight_kg > 0
+  `).all(targetVehicle.id);
+
+  res.json(simulateDisruption(scenario || 'VEHICLE_BREAKDOWN', targetVehicle, affectedShipments, otherVehicles));
 });
 
 app.listen(PORT, () => {

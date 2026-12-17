@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   ChevronRight,
+  Route,
 } from 'lucide-react';
 import BrandMark from './components/BrandMark';
 import LandingPage from './components/LandingPage';
@@ -22,6 +23,7 @@ import RecoveryCentre from './components/RecoveryCentre';
 import ReverseLogisticsView from './components/ReverseLogisticsView';
 import LogisticsMap from './components/LogisticsMap';
 import AnalyticsDashboard from './components/AnalyticsDashboard';
+import JourneyIntelligence from './components/JourneyIntelligence';
 import { api } from './api';
 
 type Role = 'business' | 'transporter' | 'admin';
@@ -36,6 +38,7 @@ const NAV_GROUPS = [
   {
     title: 'Operations',
     items: [
+      { id: 'journey', label: 'Journey Intelligence', icon: Route },
       { id: 'shipper', label: 'Shipments & Matching', icon: Package },
       { id: 'transporter', label: 'Fleet & Capacity', icon: Truck },
       { id: 'reverse', label: 'Reverse Logistics', icon: Recycle },
@@ -257,6 +260,7 @@ export default function App() {
 
         {/* Workspace Content */}
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+          {activeTab === 'journey' && <JourneyIntelligence />}
           {activeTab === 'shipper' && (
             <ShipperDashboard onRefreshAll={() => setRefreshKey((k) => k + 1)} />
           )}

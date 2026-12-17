@@ -51,6 +51,13 @@ export const api = {
     request<any>(`/recovery/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   getReverseLogistics: () => request<any>('/reverse-logistics'),
   getMapData: () => request<any>('/map-data'),
+  getJourneyIntelligence: (vehicleId: number) =>
+    request<any>(`/journey-intelligence/${vehicleId}`),
+  simulateDisruption: (body: { vehicleId: number; scenario: 'VEHICLE_BREAKDOWN' | 'HIGHWAY_CLOSURE' }) =>
+    request<any>('/journey-intelligence/simulate-disruption', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   uploadPhoto: async (file: File): Promise<{ url: string }> => {
     const fd = new FormData();
     fd.append('photo', file);
