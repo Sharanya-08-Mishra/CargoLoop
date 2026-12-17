@@ -3,8 +3,10 @@ import { MapContainer, TileLayer, CircleMarker, Polyline, Popup } from 'react-le
 import 'leaflet/dist/leaflet.css';
 import { Play, Pause, Info } from 'lucide-react';
 import { api } from '../api';
+import AnimatedIndiaMap from './AnimatedIndiaMap';
 
 export default function LogisticsMap() {
+  const [mapMode, setMapMode] = useState<'animated' | 'leaflet'>('animated');
   const [mapData, setMapData] = useState<any>(null);
   const [simulating, setSimulating] = useState(true);
   const [progress, setProgress] = useState(0.25);
@@ -35,14 +37,41 @@ export default function LogisticsMap() {
             Simulated demonstration coordinates — not live GPS hardware.
           </p>
         </div>
-        <button
-          onClick={() => setSimulating((s) => !s)}
-          className="cl-btn-primary px-3.5 py-2 text-xs inline-flex items-center gap-1.5 self-start"
-        >
-          {simulating ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-          {simulating ? 'Pause Simulation' : 'Simulate Movement'}
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-[8px] bg-white p-0.5 border border-[#E3E1D8] text-xs">
+            <button
+              onClick={() => setMapMode('animated')}
+              className={`px-3 py-1.5 rounded-[6px] font-semibold transition ${
+                mapMode === 'animated' ? 'bg-[#173F35] text-white' : 'text-[#5A635D]'
+              }`}
+            >
+              Animated India Story
+            </button>
+            <button
+              onClick={() => setMapMode('leaflet')}
+              className={`px-3 py-1.5 rounded-[6px] font-semibold transition ${
+                mapMode === 'leaflet' ? 'bg-[#173F35] text-white' : 'text-[#5A635D]'
+              }`}
+            >
+              Interactive Leaflet Map
+            </button>
+          </div>
+          {mapMode === 'leaflet' && (
+            <button
+              onClick={() => setSimulating((s) => !s)}
+              className="cl-btn-primary px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
+            >
+              {simulating ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              {simulating ? 'Pause' : 'Simulate'}
+            </button>
+          )}
+        </div>
       </div>
+
+      {mapMode === 'animated' ? (
+        <AnimatedIndiaMap />
+      ) : (
+        <>
 
       <div className="flex flex-wrap gap-5 text-xs text-[#5A635D]">
         <span className="flex items-center gap-1.5">
@@ -132,6 +161,8 @@ export default function LogisticsMap() {
           ))}
         </MapContainer>
       </div>
+        </>
+      )}
     </div>
   );
 }
