@@ -53,7 +53,15 @@ export const api = {
   getMapData: () => request<any>('/map-data'),
   getJourneyIntelligence: (vehicleId: number) =>
     request<any>(`/journey-intelligence/${vehicleId}`),
-  simulateDisruption: (body: { vehicleId: number; scenario: 'VEHICLE_BREAKDOWN' | 'HIGHWAY_CLOSURE' }) =>
+  simulateDisruption: (body: {
+    vehicleId: number;
+    scenario:
+      | 'VEHICLE_BREAKDOWN'
+      | 'HIGHWAY_CLOSURE'
+      | 'SHIPMENT_CANCELLATION'
+      | 'UNEXPECTED_DEMAND'
+      | 'DELAYED_PICKUP';
+  }) =>
     request<any>('/journey-intelligence/simulate-disruption', {
       method: 'POST',
       body: JSON.stringify(body),

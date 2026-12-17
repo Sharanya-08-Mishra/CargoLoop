@@ -73,7 +73,14 @@ export default function JourneyIntelligence() {
     }
   };
 
-  const runSimulation = async (scenario: 'VEHICLE_BREAKDOWN' | 'HIGHWAY_CLOSURE') => {
+  const runSimulation = async (
+    scenario:
+      | 'VEHICLE_BREAKDOWN'
+      | 'HIGHWAY_CLOSURE'
+      | 'SHIPMENT_CANCELLATION'
+      | 'UNEXPECTED_DEMAND'
+      | 'DELAYED_PICKUP'
+  ) => {
     setSimLoading(true);
     try {
       const res = await api.simulateDisruption({ vehicleId: selectedVehicleId, scenario });
@@ -346,26 +353,69 @@ export default function JourneyIntelligence() {
                 <button
                   disabled={simLoading}
                   onClick={() => runSimulation('VEHICLE_BREAKDOWN')}
-                  className="px-3.5 py-2 rounded-[8px] bg-[#D77B55] text-white text-xs font-semibold hover:opacity-90 transition inline-flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-[6px] bg-[#D77B55] text-white text-xs font-semibold hover:opacity-90 transition inline-flex items-center gap-1"
                 >
-                  <Zap className="w-3.5 h-3.5" /> Simulate Truck Breakdown
+                  <Zap className="w-3.5 h-3.5" /> Breakdown
                 </button>
                 <button
                   disabled={simLoading}
                   onClick={() => runSimulation('HIGHWAY_CLOSURE')}
-                  className="cl-btn-secondary px-3.5 py-2 text-xs inline-flex items-center gap-1.5"
+                  className="cl-btn-secondary px-3 py-1.5 text-xs"
                 >
-                  <AlertTriangle className="w-3.5 h-3.5 text-[#D77B55]" /> Simulate Highway Closure
+                  Highway Closure
+                </button>
+                <button
+                  disabled={simLoading}
+                  onClick={() => runSimulation('SHIPMENT_CANCELLATION')}
+                  className="cl-btn-secondary px-3 py-1.5 text-xs"
+                >
+                  Cancellation
+                </button>
+                <button
+                  disabled={simLoading}
+                  onClick={() => runSimulation('UNEXPECTED_DEMAND')}
+                  className="cl-btn-secondary px-3 py-1.5 text-xs"
+                >
+                  Surge Demand
+                </button>
+                <button
+                  disabled={simLoading}
+                  onClick={() => runSimulation('DELAYED_PICKUP')}
+                  className="cl-btn-secondary px-3 py-1.5 text-xs"
+                >
+                  Delayed Pickup
                 </button>
               </div>
             </div>
 
             {simResult && (
               <div className="space-y-4">
-                <div className="p-4 rounded-[8px] bg-[#FAF0EB] border border-[#D77B55]/40 text-xs text-[#202622]">
-                  <strong>Simulation Result: </strong>
-                  {simResult.summary}
+                <div className="p-4 rounded-[8px] bg-[#FAF0EB] border border-[#D77B55]/40 text-xs text-[#202622] flex items-start justify-between gap-2">
+                  <div>
+                    <strong>Isolated Simulation ({simResult.scenario.replaceAll('_', ' ')}): </strong>
+                    {simResult.summary}
+                  </div>
+                  <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white border border-[#E3E1D8] shrink-0">
+                    NO DB MUTATION
+                  </span>
                 </div>
+
+                {simResult.comparison && (
+                  <div className="grid sm:grid-cols-2 gap-3 text-xs">
+                    <div className="p-3.5 rounded-[8px] bg-[#F7F6F0] border border-[#E3E1D8]">
+                      <div className="font-mono text-[10px] uppercase text-[#5A635D]">Original Journey</div>
+                      <div className="font-mono mt-1 text-[#202622]">
+                        {simResult.comparison.original.distanceKm} km · ₹{simResult.comparison.original.costInr} · {simResult.comparison.original.delayMins}m delay · {simResult.comparison.original.utilizationPct}% util
+                      </div>
+                    </div>
+                    <div className="p-3.5 rounded-[8px] bg-[#EDF2E8] border border-[#B7C9A8]">
+                      <div className="font-mono text-[10px] uppercase text-[#173F35]">Revised Digital Twin Plan</div>
+                      <div className="font-mono mt-1 text-[#173F35] font-semibold">
+                        {simResult.comparison.revised.distanceKm} km · ₹{simResult.comparison.revised.costInr} · +{simResult.comparison.revised.delayMins}m delay · {simResult.comparison.revised.utilizationPct}% util
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {simResult.redistributions?.length > 0 && (
                   <div className="overflow-x-auto border border-[#E3E1D8] rounded-[8px]">

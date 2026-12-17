@@ -852,6 +852,37 @@ app.post('/api/journey-intelligence/simulate-disruption', (req, res) => {
   res.json(simulateDisruption(scenario || 'VEHICLE_BREAKDOWN', targetVehicle, affectedShipments, otherVehicles));
 });
 
+// QR-Verified Emergency Package Transfer (preserves full custody history)
+app.post('/api/recovery/emergency-transfer', (req, res) => {
+  const { packageCode, targetVehicleCode, handlerName, qrVerified } = req.body;
+  if (!qrVerified) {
+    return res.status(400).json({ error: 'Individual package QR verification is required before confirming emergency transfer.' });
+  }
+  const pkg = db.prepare('SELECT * FROM packages WHERE UPPER(package_code) = UPPER(?)').get(packageCode);
+  const veh = db.prepare('SELECT * FROM vehicles WHERE UPPER(code) = UPPER(?)').get(targetVehicleCode);
+  if (!pkg || !veh) {
+    return res.status(404).json({ error: 'Package or target backup vehicle not found' });
+  }
+
+  db.prepare('UPDATE packages SET assigned_vehicle_id = ?, status = ?, last_scan_at = datetime(\'now\'), last_handler_name = ? WHERE id = ?')
+    .run(veh.id, 'in_transit', handlerName || 'Emergency Transfer Officer', pkg.id);
+
+  db.prepare(`
+    INSERT INTO tracking_events (package_id, event_type, status_step, location, lat, lng, handler_name, vehicle_id, notes)
+    VALUES (?, 'emergency_transfer', 4, ?, ?, ?, ?, ?, ?)
+  `).run(
+    pkg.id,
+    pkg.last_verified_location,
+    pkg.last_verified_lat,
+    pkg.last_verified_lng,
+    handlerName || 'Emergency Transfer Officer',
+    veh.id,
+    `QR-verified emergency transfer completed onto backup vehicle ${veh.code}`
+  );
+
+  res.json({ message: `Package ${pkg.package_code} QR-verified and transferred to ${veh.code}. Custody history preserved.` });
+});
+
 app.listen(PORT, () => {
   console.log(`CargoLoop API running on http://localhost:${PORT}`);
 });
