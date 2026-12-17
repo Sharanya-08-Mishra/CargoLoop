@@ -103,6 +103,7 @@ export default function App() {
   const [transitioning, setTransitioning] = useState(false);
   const [role, setRole] = useState<Role>('company');
   const [activeTab, setActiveTab] = useState<string>('company');
+  const [initialPkgCode, setInitialPkgCode] = useState<string | undefined>(undefined);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [openIncidents, setOpenIncidents] = useState(0);
@@ -113,11 +114,16 @@ export default function App() {
       .catch(() => {});
   }, [refreshKey, view]);
 
-  const handleEnterApp = (selectedRole: 'business' | 'transporter' | 'admin' | Role, initialTab?: string) => {
+  const handleEnterApp = (
+    selectedRole: 'business' | 'transporter' | 'admin' | Role,
+    initialTab?: string,
+    packageCode?: string
+  ) => {
     const mapped: Role = selectedRole === 'business' ? 'company' : selectedRole;
     const applyTarget = () => {
       setRole(mapped);
       setApiRole(mapped);
+      if (packageCode) setInitialPkgCode(packageCode);
       if (initialTab) {
         setActiveTab(initialTab);
       } else if (mapped === 'customer') {
@@ -330,7 +336,10 @@ export default function App() {
         {/* Workspace Content */}
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
           {activeTab === 'customer' && (
-            <CustomerDashboard onRefreshAll={() => setRefreshKey((k) => k + 1)} />
+            <CustomerDashboard
+              initialPackageCode={initialPkgCode}
+              onRefreshAll={() => setRefreshKey((k) => k + 1)}
+            />
           )}
           {activeTab === 'company' && (
             <ShipperDashboard onRefreshAll={() => setRefreshKey((k) => k + 1)} />

@@ -2,175 +2,61 @@ import { useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
+  Search,
   Check,
-  ShieldAlert,
   QrCode,
+  ShieldCheck,
   Recycle,
-  Route,
   Truck,
   Building2,
   ShoppingBag,
-  Sparkles,
-  Zap,
+  Package,
+  KeyRound,
 } from 'lucide-react';
 import BrandMark from './BrandMark';
 import CraneContainerHero from './CraneContainerHero';
 
 interface LandingPageProps {
-  onEnterApp: (role: 'customer' | 'company' | 'transporter' | 'admin' | 'business', initialTab?: string) => void;
+  onEnterApp: (
+    role: 'customer' | 'company' | 'transporter' | 'admin' | 'business',
+    initialTab?: string,
+    packageCode?: string
+  ) => void;
 }
 
-const SUITE_TABS = [
-  {
-    id: 'matching',
-    label: 'Smart Matching',
-    icon: Sparkles,
-    eyebrow: 'CAPACITY OPTIMIZATION',
-    title: 'Match partial loads to underutilized trucks in seconds.',
-    points: [
-      'Filters by route corridor, weight, volume, cargo type, and deadline',
-      'Prevents overbooking with live SQLite capacity deduction',
-      '18% backhaul discount on empty return journeys',
-    ],
-    cta: 'Open Company Dashboard',
-    targetRole: 'company' as const,
-    targetTab: 'company',
-    preview: (
-      <div className="bg-[#F7F6F0] border border-[#E3E1D8] rounded-[10px] p-5 space-y-3">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-mono font-semibold text-[#173F35]">BLR → HYD · 1,850 KG</span>
-          <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#EDF2E8] text-[#173F35]">81.3% MATCH</span>
-        </div>
-        <div className="bg-white border border-[#E3E1D8] rounded-[8px] p-4 flex items-center justify-between">
-          <div>
-            <div className="font-mono font-bold text-sm text-[#202622]">TRK-102</div>
-            <div className="text-xs text-[#5A635D]">4,200 kg spare · Return Journey</div>
-          </div>
-          <div className="text-right">
-            <div className="font-mono font-bold text-sm text-[#173F35]">₹7,800</div>
-            <div className="text-[11px] text-[#D77B55]">Save ₹4,600 · 148 kg CO₂</div>
-          </div>
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'journey',
-    label: 'Journey Intelligence',
-    icon: Route,
-    eyebrow: 'PREDICTIVE POOLING',
-    title: 'Predict return loads before the truck even finishes unloading.',
-    points: [
-      'Pools compatible shipments from multiple businesses into one truck',
-      'Enforces refrigeration, fragile, and hazardous separation rules',
-      'Calculates net profit after detour diesel and handling costs',
-    ],
-    cta: 'Open Journey Intelligence',
-    targetRole: 'transporter' as const,
-    targetTab: 'journey',
-    preview: (
-      <div className="bg-[#F7F6F0] border border-[#E3E1D8] rounded-[10px] p-5 space-y-3">
-        <div className="flex items-center justify-between text-xs font-mono">
-          <span className="text-[#202622] font-semibold">TRK-102 UTILIZATION LIFT</span>
-          <span className="text-[#173F35] font-bold">48% → 71%</span>
-        </div>
-        <div className="w-full h-8 bg-white rounded-[6px] border border-[#E3E1D8] p-1 flex gap-1">
-          <div className="w-[48%] bg-[#202622] rounded-[3px] text-[10px] font-mono text-white flex items-center justify-center">Base</div>
-          <div className="w-[23%] bg-[#173F35] rounded-[3px] text-[10px] font-mono text-white flex items-center justify-center">Pooled</div>
-          <div className="w-[15%] bg-[#D77B55] rounded-[3px] text-[10px] font-mono text-white flex items-center justify-center">Reverse</div>
-        </div>
-        <div className="text-xs text-[#5A635D] font-mono">Net Profit: +₹10,613 · Live Open-Meteo weather checked</div>
-      </div>
-    ),
-  },
-  {
-    id: 'security',
-    label: 'QR Security',
-    icon: QrCode,
-    eyebrow: 'INDIVIDUAL PACKAGE IDENTITY',
-    title: 'Block wrong-truck loading before departure.',
-    points: [
-      'Every individual package carries a privacy-safe ID-only QR code',
-      'Loading scans automatically reject mismatched vehicles',
-      '7-stage custody timeline closed with 6-digit OTP verification',
-    ],
-    cta: 'Test Wrong-Truck Demo',
-    targetRole: 'transporter' as const,
-    targetTab: 'security',
-    preview: (
-      <div className="bg-[#FEF2F2] border border-red-200 rounded-[10px] p-5 space-y-3">
-        <div className="flex items-center gap-2 font-mono text-xs font-semibold text-[#B91C1C]">
-          <ShieldAlert className="w-4 h-4" /> WRONG VEHICLE BLOCKED · EM-PKG-0042
-        </div>
-        <div className="grid grid-cols-2 gap-2.5 text-xs">
-          <div className="bg-white p-3 rounded-[6px] border border-[#E3E1D8]">
-            <div className="text-[#5A635D]">Assigned</div>
-            <div className="font-mono font-bold text-[#173F35]">TRK-102 (HYD)</div>
-          </div>
-          <div className="bg-white p-3 rounded-[6px] border border-red-200">
-            <div className="text-[#B91C1C]">Scanned</div>
-            <div className="font-mono font-bold text-[#B91C1C]">TRK-108 (MAA)</div>
-          </div>
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'reverse',
-    label: 'Reverse Logistics',
-    icon: Recycle,
-    eyebrow: 'CIRCULAR SUPPLY CHAIN',
-    title: 'Fill empty backhauls with returns and reusable packaging.',
-    points: [
-      'Supports e-commerce returns, HDPE crates, pallets, and recyclables',
-      'Built-in non-hazardous safety confirmation guardrail',
-      'Coexists seamlessly with forward commercial cargo',
-    ],
-    cta: 'Explore Marketplace',
-    targetRole: 'company' as const,
-    targetTab: 'reverse',
-    preview: (
-      <div className="bg-[#F7F6F0] border border-[#E3E1D8] rounded-[10px] p-5 space-y-2.5 text-xs">
-        <div className="bg-white p-3 rounded-[8px] border border-[#E3E1D8] flex justify-between items-center">
-          <span className="font-medium text-[#202622]">Reusable HDPE Crates (HYD → PNQ)</span>
-          <span className="font-mono text-[#173F35] bg-[#EDF2E8] px-2 py-0.5 rounded">TRK-309</span>
-        </div>
-        <div className="bg-white p-3 rounded-[8px] border border-[#E3E1D8] flex justify-between items-center">
-          <span className="font-medium text-[#202622]">Returned Diagnostics Kits (PNQ → BOM)</span>
-          <span className="font-mono text-[#D77B55] bg-[#FAF0EB] px-2 py-0.5 rounded">Open</span>
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'twin',
-    label: 'Digital Twin',
-    icon: Zap,
-    eyebrow: 'RESILIENT NETWORK',
-    title: 'Simulate breakdowns and redistribute cargo safely.',
-    points: [
-      '5 isolated scenarios: breakdown, closure, cancellation, surge, delay',
-      'Matches affected shipments to nearest backup trucks with spare space',
-      'Requires QR verification before confirming emergency transfers',
-    ],
-    cta: 'Open Simulation Lab',
-    targetRole: 'transporter' as const,
-    targetTab: 'journey',
-    preview: (
-      <div className="bg-[#FAF0EB] border border-[#D77B55]/40 rounded-[10px] p-5 space-y-2.5 text-xs">
-        <div className="font-mono font-semibold text-[#202622]">BREAKDOWN SIMULATION · TRK-309</div>
-        <div className="bg-white p-3 rounded-[8px] border border-[#E3E1D8] flex justify-between items-center">
-          <span className="text-[#5A635D]">Backup Dispatched</span>
-          <span className="font-mono font-bold text-[#173F35]">TRK-205 · QR Transfer</span>
-        </div>
-      </div>
-    ),
-  },
+const POOL_COMPANIES = [
+  { id: 'A', name: 'Company A', cargo: 'Smart Meters', kg: 200, color: '#173F35' },
+  { id: 'B', name: 'Company B', cargo: 'Edge Routers', kg: 300, color: '#D77B55' },
+  { id: 'C', name: 'Company C', cargo: 'Reusable Crates', kg: 250, color: '#7D9B76' },
+];
+
+const PACKAGE_STAGES = [
+  { id: 1, label: 'Collection', icon: Package, note: 'Picked up at origin warehouse and tagged.' },
+  { id: 2, label: 'QR Verification', icon: QrCode, note: 'Privacy-safe ID-only QR code generated & scanned.' },
+  { id: 3, label: 'Loading', icon: ShieldCheck, note: 'Loading gate verifies the exact assigned truck.' },
+  { id: 4, label: 'Transportation', icon: Truck, note: 'Tracked along Indian highway corridors.' },
+  { id: 5, label: 'Delivery', icon: ShoppingBag, note: 'Arrives at destination hub with full custody log.' },
+  { id: 6, label: 'OTP Confirmation', icon: KeyRound, note: '6-digit OTP closes delivery securely.' },
 ];
 
 export default function LandingPage({ onEnterApp }: LandingPageProps) {
-  const [activeSuite, setActiveSuite] = useState(SUITE_TABS[0].id);
-  const currentTab = SUITE_TABS.find((t) => t.id === activeSuite) || SUITE_TABS[0];
+  const [trackInput, setTrackInput] = useState('EM-PKG-0042');
+  const [storyStep, setStoryStep] = useState(2);
+  const [selectedPool, setSelectedPool] = useState<string[]>(['A', 'B']);
+  const [pkgStage, setPkgStage] = useState(2);
+
+  const togglePool = (id: string) => {
+    setSelectedPool((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const pooledKg = POOL_COMPANIES.filter((c) => selectedPool.includes(c.id)).reduce((a, c) => a + c.kg, 0);
+  const spareKg = 1000 - pooledKg;
+
+  const handleTrackSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = trackInput.trim().toUpperCase() || 'EM-PKG-0042';
+    onEnterApp('customer', 'customer', code);
+  };
 
   return (
     <div className="min-h-screen bg-[#F7F6F0] text-[#202622]">
@@ -180,9 +66,10 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
           <BrandMark />
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#5A635D]">
-            <a href="#suite" className="hover:text-[#173F35] transition">Platform</a>
-            <a href="#workflow" className="hover:text-[#173F35] transition">How It Works</a>
-            <a href="#roles" className="hover:text-[#173F35] transition">Workspaces</a>
+            <a href="#one-truck" className="hover:text-[#173F35] transition">Journey</a>
+            <a href="#pooling" className="hover:text-[#173F35] transition">Cargo Pooling</a>
+            <a href="#package-story" className="hover:text-[#173F35] transition">Package Story</a>
+            <a href="#reverse" className="hover:text-[#173F35] transition">Reverse</a>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -202,8 +89,8 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
         </div>
       </header>
 
-      {/* PRESERVED Editorial Split-Screen Hero + Crane-Drop Container */}
-      <section className="max-w-7xl mx-auto px-6 pt-14 pb-20 lg:pt-20 lg:pb-24">
+      {/* PRESERVED Hero Section (Exact two lines + Crane-Drop Container) */}
+      <section className="max-w-7xl mx-auto px-6 pt-14 pb-16 lg:pt-20 lg:pb-20">
         <div className="grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#173F35]">
@@ -229,17 +116,11 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
                 Find a vehicle <ArrowRight className="w-4 h-4" />
               </button>
               <button
-                onClick={() => onEnterApp('customer')}
+                onClick={() => onEnterApp('transporter')}
                 className="cl-btn-secondary px-6 py-3 text-sm inline-flex items-center gap-2"
               >
-                Track a package <ArrowUpRight className="w-4 h-4 text-[#5A635D]" />
+                Explore platform <ArrowUpRight className="w-4 h-4 text-[#5A635D]" />
               </button>
-            </div>
-
-            <div className="pt-4 border-t border-[#E3E1D8] flex flex-wrap gap-x-8 gap-y-2 text-xs text-[#5A635D]">
-              <span className="font-mono">NO WASTED MILES.</span>
-              <span className="font-mono">NO LOST CARGO.</span>
-              <span className="font-mono text-[#173F35]">BLR · HYD · MAA · PNQ · BOM</span>
             </div>
           </div>
 
@@ -247,160 +128,275 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
             <CraneContainerHero />
           </div>
         </div>
+
+        {/* Prominent Functional Package Tracking Bar */}
+        <form
+          onSubmit={handleTrackSubmit}
+          className="mt-12 bg-white border border-[#E3E1D8] rounded-[12px] p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-2xl mx-auto shadow-sm"
+        >
+          <div className="flex items-center gap-2.5 flex-1 px-2">
+            <Search className="w-4 h-4 text-[#173F35] shrink-0" />
+            <input
+              value={trackInput}
+              onChange={(e) => setTrackInput(e.target.value)}
+              placeholder="Enter Package ID (e.g. EM-PKG-0042)"
+              className="w-full text-sm font-mono text-[#202622] bg-transparent focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            className="cl-btn-primary px-5 py-2.5 text-xs inline-flex items-center justify-center gap-1.5 shrink-0"
+          >
+            Track My Package <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </form>
       </section>
 
-      {/* Shiprocket-Inspired Corridor Strip */}
-      <section className="bg-white border-y border-[#E3E1D8] py-5">
-        <div className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-[#5A635D]">
-          <span>ACTIVE CORRIDORS: BENGALURU · HYDERABAD · CHENNAI · PUNE · MUMBAI</span>
-          <span className="text-[#173F35] font-semibold">OSRM ROUTING · OPEN-METEO WEATHER · GEMINI CARGOPILOT</span>
-        </div>
-      </section>
+      {/* Section A — One Truck. Endless Possibilities. */}
+      <section id="one-truck" className="bg-white border-y border-[#E3E1D8] py-20">
+        <div className="max-w-6xl mx-auto px-6 space-y-8">
+          <div className="text-center space-y-2">
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#202622]">
+              One Truck. Endless Possibilities.
+            </h2>
+            <p className="text-sm text-[#5A635D]">Click each stage to watch an empty return trip transform.</p>
+          </div>
 
-      {/* Shiprocket-Inspired Interactive Tabbed Logistics Suite */}
-      <section id="suite" className="max-w-7xl mx-auto px-6 py-20 space-y-8">
-        <div className="max-w-2xl space-y-2">
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#173F35]">
-            ALL-IN-ONE LOGISTICS PLATFORM
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#202622]">
-            Everything your supply chain needs in one loop.
-          </h2>
-        </div>
-
-        {/* Interactive Feature Tabs */}
-        <div className="flex flex-wrap gap-2">
-          {SUITE_TABS.map((t) => {
-            const Icon = t.icon;
-            const active = activeSuite === t.id;
-            return (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              { i: 0, label: '1. Empty Return', pct: 18 },
+              { i: 1, label: '2. Return Cargo Found', pct: 46 },
+              { i: 2, label: '3. Multi-Company Pool', pct: 76 },
+              { i: 3, label: '4. Optimized Route', pct: 88 },
+            ].map((s) => (
               <button
-                key={t.id}
-                onClick={() => setActiveSuite(t.id)}
-                className={`px-4 py-2.5 rounded-[8px] text-xs font-semibold border transition inline-flex items-center gap-2 ${
-                  active
+                key={s.i}
+                onClick={() => setStoryStep(s.i)}
+                className={`p-3.5 rounded-[10px] border text-left transition ${
+                  storyStep === s.i
                     ? 'bg-[#173F35] text-white border-[#173F35]'
-                    : 'bg-white text-[#5A635D] border-[#E3E1D8] hover:border-[#173F35] hover:text-[#202622]'
+                    : 'bg-[#F7F6F0] text-[#5A635D] border-[#E3E1D8] hover:border-[#173F35]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                {t.label}
+                <div className="text-xs font-semibold">{s.label}</div>
+                <div className="font-mono text-[11px] opacity-80 mt-0.5">{s.pct}% filled</div>
               </button>
-            );
-          })}
-        </div>
-
-        {/* Active Tab Showcase Card */}
-        <div className="bg-white border border-[#E3E1D8] rounded-[12px] p-6 sm:p-10 grid lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-4">
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#D77B55]">
-              {currentTab.eyebrow}
-            </div>
-            <h3 className="font-display text-2xl font-bold text-[#202622] leading-snug">
-              {currentTab.title}
-            </h3>
-            <ul className="space-y-2.5 text-sm text-[#5A635D]">
-              {currentTab.points.map((pt) => (
-                <li key={pt} className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#173F35] shrink-0 mt-0.5" />
-                  <span>{pt}</span>
-                </li>
-              ))}
-            </ul>
-            <button
-              onClick={() => onEnterApp(currentTab.targetRole, currentTab.targetTab)}
-              className="cl-btn-primary px-5 py-2.5 text-xs inline-flex items-center gap-1.5 mt-2"
-            >
-              {currentTab.cta} <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            ))}
           </div>
-          <div className="lg:col-span-6">{currentTab.preview}</div>
+
+          {/* Illustrated Cutaway Truck */}
+          <div className="bg-[#F7F6F0] border border-[#E3E1D8] rounded-[12px] p-8 flex flex-col items-center gap-6">
+            <div className="flex items-end gap-2 w-full max-w-xl">
+              <div className="flex-1 h-28 bg-white border-2 border-[#173F35] rounded-[8px] p-2 flex gap-1.5 overflow-hidden">
+                <div className="w-[18%] bg-[#202622] rounded-[4px] text-white font-mono text-[10px] flex items-center justify-center">
+                  Base
+                </div>
+                {storyStep >= 1 && (
+                  <div className="w-[28%] bg-[#173F35] rounded-[4px] text-white font-mono text-[10px] flex items-center justify-center">
+                    Return Load
+                  </div>
+                )}
+                {storyStep >= 2 && (
+                  <div className="w-[30%] bg-[#D77B55] rounded-[4px] text-white font-mono text-[10px] flex items-center justify-center">
+                    Pooled Cargo
+                  </div>
+                )}
+                {storyStep >= 3 && (
+                  <div className="w-[14%] bg-[#7D9B76] rounded-[4px] text-white font-mono text-[10px] flex items-center justify-center">
+                    Rev
+                  </div>
+                )}
+              </div>
+              <div className="w-20 h-20 bg-[#173F35] rounded-tr-[14px] rounded-br-[6px] p-2 flex flex-col justify-between shrink-0">
+                <div className="w-full h-8 bg-[#EDF2E8] rounded-tr-[8px]" />
+                <div className="w-3 h-2 bg-[#D77B55] self-end rounded-[1px]" />
+              </div>
+            </div>
+            <div className="font-mono text-xs text-[#173F35]">
+              {storyStep === 0 && 'TRK-102 unloaded in Bengaluru — 82% empty space available.'}
+              {storyStep === 1 && 'CargoLoop predicts availability and matches Hyderabad-bound cargo.'}
+              {storyStep === 2 && 'Compatible shipments from multiple companies share the same bay.'}
+              {storyStep === 3 && 'Optimized NH-44 return route active · 88% utilized · Zero wasted miles.'}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 3-Step Visual Flow */}
-      <section id="workflow" className="bg-white border-y border-[#E3E1D8] py-16">
-        <div className="max-w-7xl mx-auto px-6 space-y-8">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#202622]">
-            From pickup to OTP delivery in three steps.
+      {/* Section B — Share the Space. Share the Savings. (Interactive Pooling Playground) */}
+      <section id="pooling" className="max-w-6xl mx-auto px-6 py-20">
+        <div className="grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5 space-y-4">
+            <h2 className="font-display text-3xl font-extrabold text-[#202622]">
+              Share the Space. Share the Savings.
+            </h2>
+            <p className="text-sm text-[#5A635D]">
+              Toggle companies below to watch their packages load into a 1,000 kg truck container.
+            </p>
+            <div className="space-y-2.5 pt-1">
+              {POOL_COMPANIES.map((c) => {
+                const active = selectedPool.includes(c.id);
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => togglePool(c.id)}
+                    className={`w-full p-3.5 rounded-[10px] border flex items-center justify-between text-xs transition ${
+                      active
+                        ? 'bg-white border-[#173F35] shadow-sm'
+                        : 'bg-[#F7F6F0] border-[#E3E1D8] opacity-70'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-3.5 h-3.5 rounded-[3px]" style={{ backgroundColor: c.color }} />
+                      <span className="font-semibold text-[#202622]">{c.name}</span>
+                      <span className="text-[#5A635D]">· {c.cargo}</span>
+                    </div>
+                    <span className="font-mono font-semibold text-[#173F35] flex items-center gap-1.5">
+                      {c.kg} kg {active && <Check className="w-3.5 h-3.5" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 bg-white border border-[#E3E1D8] rounded-[12px] p-8 space-y-5">
+            <div className="flex items-center justify-between text-xs font-mono">
+              <span className="text-[#202622] font-semibold">1,000 KG TRUCK CONTAINER</span>
+              <span className="text-[#173F35] font-bold">{pooledKg} kg loaded · {spareKg} kg spare</span>
+            </div>
+
+            <div className="h-32 bg-[#F7F6F0] border-2 border-[#173F35] rounded-[8px] p-2.5 flex gap-2 overflow-hidden">
+              {POOL_COMPANIES.filter((c) => selectedPool.includes(c.id)).map((c) => (
+                <div
+                  key={c.id}
+                  className="rounded-[6px] text-white font-mono text-xs font-semibold flex flex-col items-center justify-center transition-all duration-300"
+                  style={{ width: `${(c.kg / 1000) * 100}%`, backgroundColor: c.color }}
+                >
+                  <span>{c.name}</span>
+                  <span className="text-[10px] opacity-90">{c.kg} kg</span>
+                </div>
+              ))}
+              {spareKg > 0 && (
+                <div
+                  className="rounded-[6px] border-2 border-dashed border-[#B7C9A8] text-[#5A635D] font-mono text-[11px] flex items-center justify-center"
+                  style={{ width: `${(spareKg / 1000) * 100}%` }}
+                >
+                  {spareKg} kg free
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section C — Every Package Has a Story. */}
+      <section id="package-story" className="bg-white border-y border-[#E3E1D8] py-20">
+        <div className="max-w-6xl mx-auto px-6 space-y-8">
+          <div className="text-center space-y-2">
+            <h2 className="font-display text-3xl font-extrabold text-[#202622]">
+              Every Package Has a Story.
+            </h2>
+            <p className="text-sm text-[#5A635D]">Select any stage to see how individual packages stay protected.</p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {PACKAGE_STAGES.map((st, idx) => {
+              const Icon = st.icon;
+              const active = pkgStage === idx;
+              return (
+                <button
+                  key={st.id}
+                  onClick={() => setPkgStage(idx)}
+                  className={`p-4 rounded-[10px] border text-center space-y-2 transition ${
+                    active
+                      ? 'bg-[#173F35] text-white border-[#173F35]'
+                      : 'bg-[#F7F6F0] text-[#202622] border-[#E3E1D8] hover:border-[#173F35]'
+                  }`}
+                >
+                  <Icon className="w-5 h-5 mx-auto" />
+                  <div className="text-xs font-semibold">{st.label}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="p-5 rounded-[10px] bg-[#EDF2E8] border border-[#B7C9A8] text-center text-sm font-medium text-[#173F35]">
+            {PACKAGE_STAGES[pkgStage].note}
+          </div>
+        </div>
+      </section>
+
+      {/* Section D — Give Every Return Journey a Purpose. */}
+      <section id="reverse" className="max-w-6xl mx-auto px-6 py-20">
+        <div className="bg-white border border-[#E3E1D8] rounded-[12px] p-8 sm:p-10 grid lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 space-y-4">
+            <h2 className="font-display text-3xl font-extrabold text-[#202622]">
+              Give Every Return Journey a Purpose.
+            </h2>
+            <p className="text-sm text-[#5A635D]">
+              Turn empty backhauls into circular supply chains for returns, reusable pallets, and recyclables.
+            </p>
+            <button
+              onClick={() => onEnterApp('company', 'reverse')}
+              className="cl-btn-primary px-5 py-2.5 text-xs inline-flex items-center gap-1.5"
+            >
+              Open Reverse Marketplace <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="lg:col-span-6 flex justify-center">
+            <svg viewBox="0 0 360 180" className="w-full max-w-sm h-auto" role="img" aria-label="Circular reverse logistics diagram">
+              <path d="M70 50 H290" stroke="#173F35" strokeWidth="3" strokeDasharray="8 6" className="cl-animated-route" />
+              <path d="M290 130 H70" stroke="#D77B55" strokeWidth="3" strokeDasharray="8 6" className="cl-animated-route" />
+              <rect x="20" y="25" width="90" height="130" rx="8" fill="#EDF2E8" stroke="#173F35" strokeWidth="2" />
+              <text x="65" y="95" textAnchor="middle" fontSize="11" fontWeight="700" fill="#173F35" fontFamily="Manrope">Warehouse</text>
+              <rect x="250" y="25" width="90" height="130" rx="8" fill="#FAF0EB" stroke="#D77B55" strokeWidth="2" />
+              <text x="295" y="95" textAnchor="middle" fontSize="11" fontWeight="700" fill="#D77B55" fontFamily="Manrope">Returns Hub</text>
+              <text x="180" y="38" textAnchor="middle" fontSize="10" fontFamily="IBM Plex Mono" fill="#173F35">FORWARD CARGO →</text>
+              <text x="180" y="150" textAnchor="middle" fontSize="10" fontFamily="IBM Plex Mono" fill="#D77B55">← RETURNS & PALLETS</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      {/* Section E — Built for Everyone. */}
+      <section className="bg-white border-t border-[#E3E1D8] py-20">
+        <div className="max-w-6xl mx-auto px-6 space-y-8">
+          <h2 className="font-display text-3xl font-extrabold text-[#202622] text-center">
+            Built for Everyone.
           </h2>
           <div className="grid md:grid-cols-3 gap-6">
             {[
-              { n: '01', title: 'Register & Generate QR', desc: 'Companies post shipments or reverse cargo; every package receives a unique QR identity.' },
-              { n: '02', title: 'Match & Pool Capacity', desc: 'Transporters fill unused outbound and return truck space with compatible, profitable loads.' },
-              { n: '03', title: 'Verify & Deliver', desc: 'QR loading gates block misrouting; customers track live on the India map and confirm via OTP.' },
-            ].map((s) => (
-              <div key={s.n} className="p-6 rounded-[10px] bg-[#F7F6F0] border border-[#E3E1D8] space-y-2">
-                <span className="font-mono text-xs font-bold text-[#D77B55]">STEP {s.n}</span>
-                <h3 className="font-display font-bold text-base text-[#202622]">{s.title}</h3>
-                <p className="text-xs text-[#5A635D] leading-relaxed">{s.desc}</p>
+              { role: 'customer' as const, icon: ShoppingBag, title: 'Customer', sub: 'Track your delivery.', cta: 'Open Customer' },
+              { role: 'company' as const, icon: Building2, title: 'Company', sub: 'Find smarter shipping.', cta: 'Open Company' },
+              { role: 'transporter' as const, icon: Truck, title: 'Transporter', sub: 'Make every mile count.', cta: 'Open Transporter' },
+            ].map((c) => (
+              <div key={c.role} className="p-6 rounded-[12px] bg-[#F7F6F0] border border-[#E3E1D8] flex flex-col justify-between gap-6">
+                <div className="space-y-3">
+                  <div className="w-11 h-11 rounded-[10px] bg-[#173F35] text-white flex items-center justify-center">
+                    <c.icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-[#202622]">{c.title}</h3>
+                  <p className="text-sm text-[#5A635D]">{c.sub}</p>
+                </div>
+                <button
+                  onClick={() => onEnterApp(c.role)}
+                  className="cl-btn-primary w-full py-2.5 text-xs inline-flex items-center justify-center gap-1.5"
+                >
+                  {c.cta} <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Built for Every Role (Customer | Company | Transporter) */}
-      <section id="roles" className="max-w-7xl mx-auto px-6 py-20 space-y-8">
-        <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#202622]">
-          Three connected workspaces. One live database.
-        </h2>
-        <div className="grid md:grid-cols-3 gap-6">
-          {[
-            {
-              role: 'customer' as const,
-              icon: ShoppingBag,
-              title: 'Customer',
-              desc: 'Track individual packages on the India map, view custody history, and confirm delivery with OTP.',
-              cta: 'Open Customer Portal',
-            },
-            {
-              role: 'company' as const,
-              icon: Building2,
-              title: 'Company',
-              desc: 'Register products, find compatible vehicles, pool cargo, and post reverse logistics requests.',
-              cta: 'Open Company Portal',
-            },
-            {
-              role: 'transporter' as const,
-              icon: Truck,
-              title: 'Transporter',
-              desc: 'Use Journey Intelligence, verify QR loading, run Digital Twin simulations, and recover cargo.',
-              cta: 'Open Transporter Portal',
-            },
-          ].map((card) => (
-            <div key={card.role} className="bg-white border border-[#E3E1D8] rounded-[10px] p-6 flex flex-col justify-between gap-5">
-              <div className="space-y-3">
-                <div className="w-10 h-10 rounded-[8px] bg-[#EDF2E8] text-[#173F35] flex items-center justify-center">
-                  <card.icon className="w-5 h-5" />
-                </div>
-                <h3 className="font-display font-bold text-lg text-[#202622]">{card.title}</h3>
-                <p className="text-xs text-[#5A635D] leading-relaxed">{card.desc}</p>
-              </div>
-              <button
-                onClick={() => onEnterApp(card.role)}
-                className="cl-btn-secondary w-full py-2 text-xs inline-flex items-center justify-center gap-1.5"
-              >
-                {card.cta} <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Forest Green Footer */}
+      {/* Footer */}
       <footer className="bg-[#173F35] text-[#F7F6F0]">
-        <div className="max-w-7xl mx-auto px-6 py-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <BrandMark dark />
-            <p className="text-xs text-[#B7C9A8]">No wasted miles. No lost cargo. · Team Techx · WOXHACK 2026</p>
+        <div className="max-w-7xl mx-auto px-6 py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <BrandMark dark />
+          <div className="text-xs text-[#B7C9A8] font-mono">
+            No wasted miles. No lost cargo. · Team Techx · WOXHACK 2026
           </div>
-          <button
-            onClick={() => onEnterApp('company')}
-            className="px-5 py-2.5 rounded-[8px] bg-[#F7F6F0] text-[#173F35] font-semibold text-xs hover:bg-white transition inline-flex items-center gap-1.5 self-start sm:self-center"
-          >
-            Launch CargoLoop <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
       </footer>
     </div>

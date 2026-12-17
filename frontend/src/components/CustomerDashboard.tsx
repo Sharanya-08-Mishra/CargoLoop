@@ -22,11 +22,17 @@ const STEPS = [
   { step: 7, label: 'Delivered' },
 ];
 
-export default function CustomerDashboard({ onRefreshAll }: { onRefreshAll?: () => void }) {
+export default function CustomerDashboard({
+  initialPackageCode,
+  onRefreshAll,
+}: {
+  initialPackageCode?: string;
+  onRefreshAll?: () => void;
+}) {
   const [packages, setPackages] = useState<any[]>([]);
-  const [selectedCode, setSelectedCode] = useState<string>('');
+  const [selectedCode, setSelectedCode] = useState<string>(initialPackageCode || '');
   const [detail, setDetail] = useState<any>(null);
-  const [showMap, setShowMap] = useState(false);
+  const [showMap, setShowMap] = useState(true);
 
   const [otpInput, setOtpInput] = useState('');
   const [conditionNotes, setConditionNotes] = useState('Received in good condition');
